@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaukdi card game</title>
+<meta name="description" content="Play Chaukdi or Chakdi with friends. Open the link, type your name and sit down. No sign-up.">
+<meta property="og:title" content="Chaukdi card game"><meta property="og:description" content="Join the table and play with friends. No sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2324807b'/%3E%3Cpath d='M50 16c8 14 32 26 32 44a17 17 0 0 1-29 12l5 14H42l5-14a17 17 0 0 1-29-12c0-18 24-30 32-44z' fill='%23fff8e6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Yatra+One&display=swap">
+<style>
+/* A courtyard game: red-oxide floor leads, teal limewash wall and dari support, marigold marks what matters. Night is the same yard by lantern. */
+:root{color-scheme:light dark;--wall:light-dark(#24807b,#0f3a3c);--wall2:light-dark(#2f938c,#14484a);--dado:light-dark(#155a59,#08282a);--chalk:light-dark(#fff8e6,#f0e4c6);
+--floor:light-dark(#bb4a2e,#5a2016);--floor2:light-dark(#8d2e1c,#32100b);--groove:light-dark(#7d2818,#240b07);--dari:light-dark(#0d4a52,#08323a);--dari2:light-dark(#176570,#0e4650);--mari:#ffb31c;
+--paper:light-dark(#fff,#f5f0e4);--ink:#15242a;--soft:#4a5a60;--red:#c2242c;--sun:light-dark(#ffd37a40,#9cc3d214);--glow:light-dark(#ffe9b84d,#ffa63a70);--glow0:light-dark(#ffe9b800,#ffa63a00);--lit:light-dark(#fff0c4,#ffc36b);--lamp:light-dark(#d5e6df,#ffdc8c);--flame:light-dark(#d5e6df,#ff7a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--floor2);color:var(--ink);font:16px/1.45 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Yatra One",Mukta,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@supports not (color:light-dark(#fff,#000)){:root{--wall:#24807b;--wall2:#2f938c;--dado:#155a59;--chalk:#fff8e6;--floor:#bb4a2e;--floor2:#8d2e1c;--groove:#7d2818;--dari:#0d4a52;--dari2:#176570;--paper:#fff;--sun:#ffd37a40;--glow:#ffe9b84d;--glow0:#ffe9b800;--lit:#fff0c4;--lamp:#d5e6df;--flame:#d5e6df}@media(prefers-color-scheme:dark){:root{--wall:#0f3a3c;--wall2:#14484a;--dado:#08282a;--chalk:#f0e4c6;--floor:#5a2016;--floor2:#32100b;--groove:#240b07;--dari:#08323a;--dari2:#0e4650;--paper:#f5f0e4;--sun:#9cc3d214;--glow:#ffa63a70;--glow0:#ffa63a00;--lit:#ffc36b;--lamp:#ffdc8c;--flame:#ff7a14}}}
+</style>
+</head>
+<body>
+<style>
+#t{position:relative;height:100%;min-height:500px;overflow:hidden;background:var(--floor);user-select:none;-webkit-user-select:none}
+#scene,#scene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#top{position:absolute;z-index:90;inset:0 0 auto;height:50px;padding:0 12px;display:flex;align-items:center;gap:8px;color:var(--chalk);--claude-color:var(--chalk);--claude-background:transparent;--claude-height:36px;--claude-radius:9px}
+#top h1{font-size:33px;margin-right:auto;text-shadow:2px 2px 0 #7a1c1f;white-space:nowrap}
+#top h1 small{font-size:18px;margin-left:8px}
+#top button{height:36px;padding:0 12px;border:1.5px solid color-mix(in srgb,var(--chalk) 65%,transparent);border-radius:9px;background:color-mix(in srgb,var(--dado) 45%,transparent);font-weight:600;position:relative}
+#top button::after{content:"";position:absolute;inset:-5px 0}
+#top button:hover{background:var(--dado)}
+#score b,#score small{overflow:hidden;text-overflow:ellipsis}#score{position:absolute;z-index:3;top:55px;left:50%;transform:translateX(-50%);width:min(100% - 24px,440px);height:52px;padding:2px 11px 0;display:grid;grid-template:19px 25px/fit-content(35%) minmax(0,1fr) fit-content(35%);column-gap:12px;align-items:center;border:3px solid #a8743a;border-radius:7px;background:#1c2e32;color:#fff;font-weight:600;font-size:14px;line-height:19px;white-space:nowrap;box-shadow:0 3px 5px #0005}
+#score::before,#score::after{content:"";position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;background:#f3e2bd}#score::before{left:16%}#score::after{right:16%}
+#score:hover{background:#263d42}
+#score small{font-size:13px;font-weight:400;text-align:center;color:#d5e2df}
+#score .num{font-size:26px;line-height:25px;text-align:left;transform-origin:0 60%}#score .num:last-child{text-align:right;transform-origin:100% 60%}
+#score .num.lead{color:var(--mari)}#score.bump .lead{animation:bump .7s}
+@keyframes bump{35%{transform:scale(1.25)}}
+#score .bar{position:relative;height:8px;border-radius:4px;background:#ffffff2b}
+#score .bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
+#score .bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--mari);transition:left .7s,right .7s}
+@media(max-width:420px){#top h1 small{display:none}}
+</style>
+<main id="t">
+<div id="scene"></div>
+<header id="top"><h1 id="name" lang="hi">चौकड़ी <small lang="en">Chaukdi</small></h1><button id="bRules" type="button">Rules</button><button id="bNew" type="button">New match</button></header>
+<button id="score" type="button"></button>
+
+<style>
+.bust{position:absolute;z-index:2;left:0;top:0;pointer-events:none;transition:translate .25s}
+.bust.on{translate:0 -4px}
+.bust .eye{animation:blink 5.2s infinite;transform-box:fill-box;transform-origin:center}
+#b2 .eye{animation-delay:-2s}#b3 .eye{animation-delay:-3.4s}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%,98%{transform:scaleY(.1)}}
+.tag{position:absolute;z-index:62;left:0;top:0;transform:translate(-50%,0);padding:1px 10px 0;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;line-height:22px;white-space:nowrap}
+.tag.mate{background:var(--paper);color:var(--ink)}.tag.on{background:var(--mari);color:var(--ink)}
+.tag i{font-style:normal;font-weight:400;font-size:13px}
+.say{position:absolute;z-index:66;left:0;top:0;padding:3px 12px 2px;border-radius:14px;background:var(--paper);color:var(--ink);font:20px/1.3 "Yatra One",Mukta,serif;white-space:nowrap;box-shadow:0 2px 6px #0005;opacity:0;scale:.6;transition:opacity .18s,scale .22s cubic-bezier(.3,1.6,.6,1)}
+.say.on{opacity:1;scale:1}
+.say::after{content:"";position:absolute;bottom:-7px;left:var(--tail,14px);border:7px solid transparent;border-bottom:0;border-top-color:var(--paper)}
+.say svg{width:20px;height:20px;vertical-align:-3px}
+.say.dim{color:var(--soft);font-size:17px}
+</style>
+<div id="b1" class="bust"></div><div id="b2" class="bust"></div><div id="b3" class="bust"></div><div id="b4" class="bust"></div><div id="b5" class="bust"></div>
+<span id="n1" class="tag"></span><span id="n2" class="tag"></span><span id="n3" class="tag"></span><span id="n4" class="tag"></span><span id="n5" class="tag"></span>
+<span id="w1" class="say"></span><span id="w2" class="say"></span><span id="w3" class="say"></span><span id="w4" class="say"></span><span id="w5" class="say"></span>
+
+<style>
+.card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);padding:0;border:0;border-radius:calc(var(--cw)*.075);background:var(--paper);box-shadow:0 1px 3px #0007;transition:transform .36s cubic-bezier(.2,.7,.25,1),opacity .3s,translate .15s;cursor:default;will-change:transform}
+.card svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.card .f{visibility:hidden}.card.up .f{visibility:visible}.card.up .b{visibility:hidden}
+.card.dk{box-shadow:0 0 0 1px #0002}.card.can{cursor:pointer}.card.no::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0b2c3073}
+@media(hover:hover){.card.can:hover{translate:0 -12px}}
+.card.tip{translate:0 -14px;box-shadow:0 0 0 4px var(--mari),0 3px 8px #0007}
+.card.win{box-shadow:0 0 0 4px var(--mari),0 3px 8px #0007}
+.card:focus-visible{outline-offset:-3px;outline-width:4px}
+.still .card{transition:none!important}
+.r{fill:var(--red)}.k{fill:var(--ink)}
+.f text{font-family:"Yatra One",Georgia,serif;font-size:35px}
+#note{position:absolute;z-index:58;left:50%;transform:translateX(-50%);color:var(--chalk);font-weight:700;font-size:16px;text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000a;pointer-events:none}
+#skip{position:absolute;z-index:59;left:50%;transform:translateX(-50%);height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--mari);color:var(--ink);font-weight:700;white-space:nowrap}
+#strip{position:absolute;z-index:57;left:50%;transform:translateX(-50%);width:min(100% - 20px,520px);height:50px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:0 7px 0 5px;border-radius:12px;background:var(--ink);color:#fff}
+#strip .hk{width:40px;height:40px;border-radius:9px;background:var(--paper);display:grid;place-items:center}
+#strip .hk svg{width:29px;height:29px}
+#strip .rows{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr) auto;gap:1px 9px;align-items:center;font-size:14px;line-height:20px}
+#strip .rows b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#strip .rows span{display:flex;gap:2px}
+#strip .rows u{flex:1;height:9px;border-radius:2px;background:#ffffff2e}
+#strip .rows u.on{background:var(--mari)}#strip .rows u.x{background:#fff}
+#strip button{height:38px;padding:0 13px;border:0;border-radius:9px;background:#ffffff24;font-weight:600;position:relative}
+#strip button::after{content:"";position:absolute;inset:-5px 0}
+#strip button:hover{background:#ffffff3d}#strip button[aria-disabled=true]{opacity:.45;cursor:default}
+</style>
+<div id="cards"></div>
+<div id="note" aria-hidden="true"></div>
+<button id="skip" type="button" hidden></button>
+<div id="strip" hidden></div>
+
+<style>
+#panel{position:absolute;z-index:80;left:50%;transform:translateX(-50%);width:min(100% - 20px,430px);padding:17px 18px 18px;border-radius:14px;background:var(--paper);color:var(--ink);text-align:center;box-shadow:0 8px 28px #0008}
+#panel{max-height:calc(100% - 122px);overflow-y:auto}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:8px;text-align:left}
+.who h3{margin:4px 0 0;font-size:15px;line-height:1.3}
+.pl{display:flex;align-items:center;gap:8px;min-height:50px}
+.pl b,.pl span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl.pc{color:var(--soft)}
+.fc{flex:none;width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;overflow:hidden;background:#2f938c}.fc svg{display:block;width:100%;height:100%}span.fc{border-color:#15242a40}
+.pl input{flex:1;width:100%;height:44px;padding:0 10px;border:2px solid #15242a59;border-radius:10px;background:transparent;color:inherit;font:600 16px Mukta,sans-serif}.pl input::placeholder{color:var(--soft);opacity:1;font-weight:400}
+.pl .btn{flex:1;min-height:44px}.link{width:100%;height:44px;margin-top:8px;padding:0 10px;border:2px solid #15242a59;border-radius:10px;background:transparent;color:inherit;font:400 15px Mukta,sans-serif}
+.solo{max-width:260px;margin:10px auto 0}
+.tabs .btn{display:flex;width:100%;margin-top:9px;padding:5px 12px;align-items:center;gap:8px;text-align:left;line-height:1.25}.tabs .btn span{flex:1}.tabs small{display:block;font-size:14px;font-weight:400}.tabs i{font-style:normal;padding:4px 12px;border-radius:8px;background:var(--mari)}
+#panel::before{content:"";position:absolute;inset:5px;border:1.5px solid var(--red);border-radius:10px;pointer-events:none}
+#panel h2{font-size:25px;text-wrap:balance}
+#panel p{margin:5px 0 0;text-wrap:balance}
+#panel p span{display:inline-block;margin:0 5px}#panel p svg{width:16px;height:16px;vertical-align:-2px}
+#panel .big{font-size:40px;color:var(--red);margin-top:6px}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:11px}
+.chips button,.suits button,.btn{min-height:46px;border:2px solid var(--ink);border-radius:10px;background:transparent;font-weight:700}
+.chips button{font:23px "Yatra One",serif;padding:3px 0 0}
+.chips button:disabled{opacity:.25;cursor:default}
+.chips button:not(:disabled,[aria-pressed=true]):hover,.suits button:hover,.btn:hover{background:#15242a14}.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.acts{display:flex;gap:8px;margin-top:10px}.acts .btn{flex:1}
+.suits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px}
+.suits button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:54px;font:27px "Yatra One",serif;padding:3px 0 0}.suits svg{width:28px;height:28px;margin-top:-4px}#panel h2 svg{width:25px;height:25px;vertical-align:-3px}
+.btn:disabled{opacity:.45;cursor:default}.btn.go{background:var(--mari);border-color:var(--mari)}.btn.go:hover{background:#ffc64f}
+.tipd{box-shadow:0 0 0 4px var(--mari)}
+fieldset{border:0;margin:9px 0 0;padding:0;display:grid;grid-template-columns:104px repeat(2,minmax(0,1fr));gap:6px;align-items:center;text-align:left}
+legend{float:left;padding:0;font-weight:600}
+fieldset label{position:relative;display:grid;place-items:center;min-height:44px;border:2px solid #15242a4d;border-radius:10px;font-weight:600;text-align:center;cursor:pointer}
+fieldset small{display:block;font-size:13px;font-weight:400;line-height:1.1}fieldset label{line-height:1.2}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+fieldset label:has(:focus-visible){outline:3px solid var(--mari);outline-offset:2px}
+#panel .go{width:100%;margin-top:13px;font-size:18px}
+dialog{width:min(100% - 24px,560px);max-height:min(100% - 24px,760px);padding:22px 24px 24px;border:0;border-radius:14px;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0b1c20b3}
+dialog h2{font-size:32px;outline:0}
+dialog dl{margin:14px 0 0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px 14px}
+dialog dt{font-weight:700}dialog dd{margin:0}
+dialog p{margin:14px 0 0;color:var(--soft);font-size:15px}
+dialog .btn{margin-top:16px;width:100%}
+dialog table{width:100%;margin-top:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+dialog th{padding:0 5px 5px;border-bottom:2px solid var(--ink);font-size:14px;line-height:1.2;text-align:left;vertical-align:bottom}
+dialog td{padding:8px 5px 7px;border-bottom:1px solid #15242a2b;white-space:nowrap}
+dialog td svg{width:17px;height:17px;vertical-align:-2px}
+dialog td:nth-child(n+4){font-weight:700}dialog td small{font-size:14px;font-weight:400;color:var(--soft)}
+#panel .acts .go{flex:1.5;width:auto;margin:0}
+.petal{position:absolute;z-index:88;top:-24px;width:15px;height:18px;border-radius:60% 10% 60% 40%;background:var(--mari);pointer-events:none;animation:fall linear both}
+.petal:nth-child(3n){background:#ff7a1a}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--tw))}}
+@media(max-width:420px){#panel{padding:15px 14px 15px}.chips{gap:4px}fieldset{grid-template-columns:82px repeat(2,minmax(0,1fr))}dialog{padding:20px 18px}dialog dl{grid-template-columns:62px minmax(0,1fr);gap:8px 10px}}
+</style>
+<section id="panel" aria-label="Your move" hidden></section>
+<div id="petals"></div>
+<div id="live" class="off" aria-live="polite"></div>
+</main>
+
+<dialog id="rules" aria-labelledby="rh">
+<h2 id="rh" tabindex="-1">How to play</h2>
+<div id="rulesText"></div>
+<form method="dialog"><button class="btn go">Back to the game</button></form>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sh">
+<h2 id="sh" tabindex="-1">Score sheet</h2>
+<p id="sheetNote"></p>
+<div id="sheetRows"></div>
+<form method="dialog"><button class="btn go">Back to the game</button></form>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s0" viewBox="0 0 24 24"><path d="M12 1.5C17 6.6 22 10 22 14.6c0 2.7-2 4.6-4.4 4.6-1.7 0-3.1-.8-4-2.1.2 2.3 1 3.8 2.8 4.9H7.6c1.8-1.1 2.6-2.6 2.8-4.9-.9 1.3-2.3 2.1-4 2.1C4 19.2 2 17.3 2 14.6 2 10 7 6.6 12 1.5z"/></symbol>
+<symbol id="s1" viewBox="0 0 24 24"><path d="M12 22C5.4 16.4 1.6 12.6 1.6 8.2 1.6 5 4 2.8 6.8 2.8c2.1 0 4 1.1 5.2 3.1 1.2-2 3.1-3.1 5.2-3.1 2.8 0 5.2 2.2 5.2 5.4 0 4.4-3.8 8.2-10.4 13.8z"/></symbol>
+<symbol id="s2" viewBox="0 0 24 24"><circle cx="12" cy="6.7" r="4.9"/><circle cx="6.5" cy="14.2" r="4.9"/><circle cx="17.5" cy="14.2" r="4.9"/><path d="M10 11h4c-.300 5.4.600 8.8 3 11H7c2.4-2.2 3.3-5.6 3-11z"/></symbol>
+<symbol id="s3" viewBox="0 0 24 24"><path d="M12 1c2.3 4.2 5 7.7 8.6 11-3.6 3.3-6.3 6.8-8.6 11-2.3-4.2-5-7.7-8.6-11C7 8.7 9.7 5.2 12 1z"/></symbol>
+<pattern id="print" width="30" height="32.5" patternUnits="userSpaceOnUse" x="5" y="5"><g fill="#fff"><circle cx="15" cy="16.25" r="2.6"/><g id="pt"><ellipse cx="15" cy="9.4" rx="2.4" ry="4"/><ellipse cx="15" cy="23.1" rx="2.4" ry="4"/></g><use href="#pt" transform="rotate(60 15 16.25)"/><use href="#pt" transform="rotate(120 15 16.25)"/><circle cx="0" cy="0" r="2.2"/><circle cx="30" cy="0" r="2.2"/><circle cx="0" cy="32.5" r="2.2"/><circle cx="30" cy="32.5" r="2.2"/></g></pattern>
+<symbol id="back" viewBox="0 0 100 140"><rect x="5" y="5" width="90" height="130" rx="5" fill="#ad1f2d"/><rect x="5" y="5" width="90" height="130" rx="5" fill="url(#print)"/><rect x="8.5" y="8.5" width="83" height="123" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/></symbol>
+</defs></svg>
+
+<script>
+/* ---------- The connection of the stand-alone page ----------
+   Everyone who opens the same link meets in one room. Messages travel through free public relays (MQTT over WebSocket) and are sealed with a key made
+   from the link, so a relay sees only noise. All relays are used at once: if one is down, the others carry on. No one signs in anywhere. */
+window.ROOM = (() => {
+  const RELAYS = window.RELAYS ?? ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const BEAT = 5000, LOST = 16000; // say "still here" this often; after this long without a word, someone has gone
+  const enc = new TextEncoder(), dec = new TextDecoder(), rand = n => crypto.getRandomValues(new Uint8Array(n)), word = n => Array.from(rand(n), x => 'abcdefghijkmnpqrstuvwxyz23456789'[x & 31]).join('');
+  const id = word(12), frz = o => { if (o && typeof o === 'object') { Object.values(o).forEach(frz); Object.freeze(o); } return o; };
+  const person = (peer, presence, mine = false) => frz({ peer, by: null, isMe: mine, sameTab: mine, kind: 'viewer', guest: false, presence, updatedAt: Date.now() });
+  let code = '', topic = '', key = null, links = [], count = 0, self = person(id, {}, true), others = new Map(), list = Object.freeze([self]), hear = [], conn = [], up = false, due = 0, dirty = false, farewell = null, will = null, since = 0;
+  const before = (() => { try { const b = sessionStorage.getItem('chaukdi-id'); sessionStorage.setItem('chaukdi-id', id); return performance.getEntriesByType('navigation')[0]?.type === 'reload' ? b : null; } catch { return null; } })(); // who this page was until it was reloaded
+
+  // the few MQTT 3.1.1 packets this needs
+  const text = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  const frame = (type, body) => { const len = []; let x = body.length; do { len.push(x & 127 | (x > 127 ? 128 : 0)); x >>= 7; } while (x); return Uint8Array.from([type, ...len, ...body]); };
+  const CONNECT = () => frame(0x10, [...text('MQTT'), 4, 6, 0, 120, ...text('chaukdi' + word(12)), ...text(topic), will.length >> 8, will.length & 255, ...will]), // with a will: words the relay passes on if this page vanishes
+     SUBSCRIBE = () => frame(0x82, [0, 1, ...text(topic), 0]);
+
+  function dial(l) {
+    clearTimeout(l.timer); const at = code; let ws, buf = new Uint8Array(0); try { ws = l.ws = new WebSocket(l.url, 'mqtt'); } catch { return; }
+    ws.binaryType = 'arraybuffer'; l.t = Date.now(); const slow = setTimeout(() => { if (!l.open && l.ws === ws) ws.close(); }, 12000);
+    ws.onopen = () => ws.send(CONNECT());
+    ws.onclose = () => { clearTimeout(slow); if (l.ws !== ws) return; l.ws = null; l.open = false; state(); if (code && at === code) soon(20); if (code && at === code) l.timer = setTimeout(() => dial(l), Math.min(30000, 1200 * 2 ** l.tries++) * (.75 + Math.random() / 2)); };
+    ws.onmessage = e => { // packets can arrive joined together or in pieces
+      l.t = Date.now(); const more = new Uint8Array(e.data), all = new Uint8Array(buf.length + more.length); all.set(buf); all.set(more, buf.length); buf = all;
+      for (;;) {
+        let len = 0, i = 1, k = 1, b; do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * k; k *= 128; } while (b & 128 && i < 5);
+        if (buf.length < i + len) return; const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) { if (body[1]) ws.close(); else ws.send(SUBSCRIBE()); }
+        else if (type === 9) { if (body[2] > 2) ws.close(); else { l.open = true; l.tries = 0; clearTimeout(slow); state(); say({ hi: 1 }); } }
+        else if (type === 3) take(body.slice(2 + (body[0] << 8 | body[1])));
+      }
+    };
+  }
+  async function hide(o) { const iv = rand(12), x = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(o)))); return [...iv, ...x]; }
+  const seal = async o => { const x = await hide(o); return frame(0x30, [...text(topic), ...x]); };
+  async function say(more) { // everything about me, every time, so a lost message never matters
+    if (!key) return; const at = code, n = ++count, p = await seal({ p: id, n, s: self.presence, was: before ?? undefined, ...more }); if (at !== code || !key) return;
+    for (const l of links) if (l.open) l.ws.send(p); const f = await seal({ p: id, n: n + 400, bye: 1 }); if (at === code) farewell = f; // kept ready, since a closing page can't wait
+  }
+  function drop(p) { const o = others.get(p); if (o?.peer) { others.set(p, { n: o.n }); update(); } }
+  const soon = ms => { due ||= setTimeout(() => { due = 0; say(); }, ms); };
+  async function take(b) {
+    const at = code; let m; try { m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); } catch { return; } // not one of ours
+    if (at !== code || !m || typeof m.p !== 'string' || m.p === id) return; const o = others.get(m.p);
+    if (m.will) { if (o?.peer) { o.t = Math.min(o.t, Date.now() - LOST + 2500); say({ hi: 1 }); setTimeout(sweep, 2600); } return; } // one of their connections broke: ask, and give them a moment to answer through another
+    if (!(m.n > 0) || o && m.n <= o.n) return; // already here through another relay
+    if (m.bye) { others.set(m.p, { n: m.n }); if (o?.peer) update(); return; } if (m.was && m.was !== m.p) drop(m.was);
+    const s = JSON.stringify(m.s ?? {}), news = !o?.peer, same = !news && o.s === s; others.set(m.p, { n: m.n, t: Date.now(), s, peer: same ? o.peer : person(m.p, JSON.parse(s)) });
+    if (news || m.hi) soon(40 + Math.random() * 160); if (!same) update();
+  }
+  function update() { if (dirty) return; dirty = true; queueMicrotask(() => {
+    dirty = false; const old = new Map(list.map(p => [p.peer, p])); list = Object.freeze([self, ...[...others.values()].map(o => o.peer).filter(Boolean)]); const now = new Set(list.map(p => p.peer));
+    const ch = { peers: list, joined: list.filter(p => !old.has(p.peer)), left: [...old.values()].filter(p => !now.has(p.peer)), updated: list.filter(p => old.has(p.peer) && old.get(p.peer) !== p) }; for (const f of hear) f(ch); }); }
+  function state() { const now = links.some(l => l.open); if (now !== up) { up = now; for (const f of conn) f(up); } }
+  function sweep() { for (const [p, o] of others) if (o.peer && Date.now() - o.t > LOST) drop(p); }
+  function beat() {
+    if (!key) return; say(); sweep(); const now = Date.now(); for (const l of links) if (l.open && now - l.t > LOST) l.ws.close(); // our own words no longer come back: this relay is dead
+  }
+  function wake() { for (const l of links) if (!l.ws) { l.tries = 0; dial(l); } else if (l.open && Date.now() - l.t > LOST) l.ws.close(); if (key) say({ hi: 1 }); }
+  function hush() { if (farewell) for (const l of links) if (l.open) l.ws.send(farewell); count += 1000; }
+  function leave() { hush(); const old = links; links = []; key = farewell = null; code = ''; others.clear(); for (const l of old) { clearTimeout(l.timer); const w = l.ws; l.ws = null; w?.close(); } state(); update(); }
+  async function enter(c) {
+    if (c === code) return; if (code) leave(); code = c; since = Date.now(); const sha = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t + c))), [t, k] = [await sha('topic '), await sha('key ')];
+    const made = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']); if (code !== c) return;
+    topic = 'chaukdi/' + Array.from(t.slice(0, 16), x => x.toString(16).padStart(2, '0')).join(''); key = made; will = await hide({ p: id, will: 1 }); if (code !== c) return; links = RELAYS.map(url => ({ url, ws: null, open: false, tries: 0, timer: 0, t: 0 })); links.forEach(dial);
+  }
+  // a worker keeps time even while the tab is in the background
+  try { const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${BEAT})`]))); w.onmessage = beat; w.onerror = () => setInterval(beat, BEAT); } catch { setInterval(beat, BEAT); }
+  addEventListener('pagehide', hush); addEventListener('pageshow', e => { if (e.persisted) wake(); }); addEventListener('online', wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  const room = { peers: () => list, connected: () => up, onPeers(f) { hear.push(f); queueMicrotask(() => f({ peers: list, joined: list, left: [], updated: [] })); }, onConnection(f) { conn.push(f); queueMicrotask(() => f(up)); },
+    async presence(patch) { const s = { ...self.presence }; for (const k in patch) if (patch[k] === null) delete s[k]; else s[k] = JSON.parse(JSON.stringify(patch[k])); self = person(id, s, true); update(); soon(30); } };
+  return { open: async () => room, enter, leave, word, get code() { return code; }, get stuck() { return !!code && !up && Date.now() - since > 12000; } };
+})();
+</script>
+<script>
+/* ---------- Rules of Chaukdi and Chakdi ----------
+   Chaukdi seats four, Chakdi six. Seats run clockwise from you (0) and the teams alternate: team = seat & 1, yours is 0.
+   A card is 0-51: suit = c/13 (spade, heart, club, diamond), rank = c%13 (0 is the 2, 12 is the ace).
+   score is one shared tally: above 0 you lead, below 0 they lead. */
+const suitOf = c => c / 13 | 0, rankOf = c => c % 13, CARDS = [...Array(52).keys()];
+/* n seats, sar in a hand, first: cards you call on, min: lowest call, opens: the first player must call
+   (otherwise only the dealer must, once everyone else has passed), deck and full: the cards in play (full as a mask of ranks).
+   The rest is for the computer players: mid and bar judge a hand on the first cards or all of them, fit is how likely a caller
+   holds 0, 1, 2... of the suit named, and nerve is each seat's taste for calling. */
+const FOUR = { n: 4, sar: 13, first: 5, min: 7, opens: true, deck: CARDS, full: 8191, mid: [3.6, 6.6], bar: [4.2, 7.2], fit: [.03, .05, .12, .45, .8], nerve: [3, 7, 4.5, 3] };
+const SIX = { n: 6, sar: 8, first: 4, min: 5, opens: false, deck: CARDS.filter(c => c % 13), full: 8190, mid: [3.6, 5.3], bar: [3.6, 5.4], fit: [.03, .08, .4, .85], nerve: [5, 11, 8, 7, 8, 5] }; // no 2s
+const game = S => S.opt.six ? SIX : FOUR;
+const hi = m => 31 - Math.clz32(m), lo = m => 31 - Math.clz32(m & -m);
+const cnt = m => { let n = 0; while (m) { m &= m - 1; n++; } return n; };
+let rnd = Math.random;
+const shuffle = a => { for (let i = a.length; i > 1;) { const j = rnd() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function newMatch(opt) {
+  return { v: 1, opt, score: 0, log: [], hand: 0, dealer: rnd() * game({ opt }).n | 0, phase: 'new' };
+}
+function newHand(S, again) { // again: the same dealer deals this hand afresh
+  const { n, deck } = game(S), all = v => Array(n).fill(v);
+  if (!again) { if (S.hand && (S.dealer & 1 ? S.score < 0 : S.score > 0)) S.dealer = (S.dealer + 1) % n; S.hand++; }
+  Object.assign(S, { deck: shuffle([...deck]), hands: Array.from({ length: n }, () => []), bids: all(null), suits: all(-1), high: 0, by: -1, passes: 0,
+    hukum: -1, trick: [], won: [0, 0], hist: [], voids: all(0), last: null, res: null, turn: (S.dealer + 1) % n, phase: 'deal' });
+}
+function dealCards(S) {
+  const g = game(S), early = S.opt.five, first = !S.hands[0].length;
+  const n = early ? (first ? g.first : g.sar - g.first) : g.sar, from = first ? 0 : g.first * g.n;
+  for (let k = 0; k < g.n; k++) S.hands[(S.dealer + 1 + k) % g.n].push(...S.deck.slice(from + k * n, from + k * n + n));
+}
+function startAuction(S) { dealCards(S); S.phase = 'bid'; }
+const mustCall = S => S.by < 0 && (game(S).opens || S.passes === game(S).n - 1);
+function placeBid(S, b, s) { // b sar with suit s as Hukum; 0 is pass. A dealer who had to call has the last word
+  const p = S.turn, g = game(S), must = mustCall(S);
+  if (S.phase !== 'bid' || (b ? b <= S.high || b < g.min || b > g.sar || !(s >= 0 && s < 4) : must)) return false;
+  S.bids[p] = b;
+  if (b) { S.high = b; S.by = p; S.suits[p] = s; S.passes = 0; } else S.passes++;
+  if (b === g.sar || b && must && !g.opens || S.by >= 0 && S.passes === g.n - 1) { S.phase = 'set'; S.turn = S.by; S.hukum = S.suits[S.by]; } else S.turn = (p + 1) % g.n;
+  return true;
+}
+function dealRest(S) { if (S.opt.five) dealCards(S); S.phase = 'play'; } // the caller leads
+function legal(S, p) {
+  const h = S.hands[p]; if (!S.trick.length) return h;
+  const L = suitOf(S.trick[0][1]), f = h.filter(c => suitOf(c) === L);
+  return f.length ? f : h;
+}
+function winning(S) { // the [seat, card] now winning the trick
+  let w = S.trick[0];
+  for (const t of S.trick) { const a = suitOf(t[1]), b = suitOf(w[1]); if (a === b ? t[1] > w[1] : a === S.hukum) w = t; }
+  return w;
+}
+function playCard(S, c) {
+  const p = S.turn, n = game(S).n;
+  if (S.phase !== 'play' || !legal(S, p).includes(c)) return false;
+  if (S.trick.length) { const L = suitOf(S.trick[0][1]); if (suitOf(c) !== L) S.voids[p] |= 1 << L; }
+  S.hands[p].splice(S.hands[p].indexOf(c), 1);
+  S.trick.push([p, c]); S.hist.push([p, c]);
+  if (S.trick.length === n) { S.phase = 'take'; S.turn = winning(S)[0]; } else S.turn = (p + 1) % n;
+  return true;
+}
+const points = (b, t) => t >= b ? t : -b * (b - t + 1); // call b, take t: every sar counts, but one short is double the call, two short triple, and so on
+function takeTrick(S) {
+  const w = S.turn; S.won[w & 1]++; S.last = { t: S.trick, w }; S.trick = [];
+  const { sar } = game(S), bt = S.by & 1, got = S.won[bt], made = got >= S.high;
+  if (S.won[0] + S.won[1] < sar) { S.phase = 'play'; return; }
+  const d = points(S.high, got) * (bt ? -1 : 1), moombri = !got || got === sar; // one side took every sar: whatever was called, the match ends and that side wins
+  S.res = { made, got, d, from: S.score, moombri }; S.score += d; S.log.push([S.by, S.high, S.hukum, got, d, S.score]);
+  if (moombri || Math.abs(S.score) >= S.opt.goal) { S.phase = 'over'; S.win = (moombri ? S.won[0] : S.score > 0) ? 0 : 1; } else S.phase = 'done';
+}
+
+/* ---------- The computer players ----------
+   They see only what a person in that seat sees: their own cards, the calls, the cards played and who has run out of a suit.
+   To choose, they imagine many possible deals that fit those facts, play each out, and take the move that works most often. */
+let FULL = 8191, SEATS = 4, SAR = 13; // the game being thought about
+const H = new Int32Array(24), W = new Int32Array(24), seen = new Int32Array(4), G = { T: 0, by: 0, L: -1, bs: 0, br: 0, bp: 0, n: 0 };
+
+function equal(m, r, out) { // lowest card worth the same as r
+  for (;;) { const below = m & ((1 << r) - 1); if (!below) return r; const q = hi(below); if (out & ((1 << r) - (2 << q))) return r; r = q; }
+}
+function throwAway(p) {
+  const o = p * 4, T = G.T; let pick = -1, bv = 99;
+  for (let s = 0; s < 4; s++) {
+    const m = H[o + s]; if (s === T || !m) continue;
+    const r = lo(m), n = cnt(m), out = FULL & ~seen[s] & ~m; let v = r;
+    if (!(out >> r + 1)) v += 12; else if (n === 2 && cnt(out >> hi(m) + 1) === 1) v += 4;
+    if (n === 1 && H[o + T]) v -= 2;
+    if (v < bv) { bv = v; pick = s * 13 + r; }
+  }
+  return pick < 0 ? T * 13 + lo(H[o + T]) : pick;
+}
+function leadPick(p) {
+  const o = p * 4, T = G.T, t = H[o + T], ours = !((p ^ G.by) & 1);
+  const outT = FULL & ~seen[T] & ~t, nT = cnt(t), nO = cnt(outT);
+  if (t && nO && ours) {
+    const top = hi(t);
+    if (!(outT >> top + 1) && (nT >= 3 || nO <= 2 || p === G.by)) return T * 13 + top;
+    if (p === G.by && nT >= 4 && nO >= 3) return T * 13 + (top >= 10 ? equal(t, top, outT) : lo(t));
+  }
+  let pick = -1, bv = -99;
+  for (let s = 0; s < 4; s++) {
+    const m = H[o + s]; if (s === T || !m) continue;
+    const out = FULL & ~seen[s] & ~m, top = hi(m), n = cnt(m), nOut = cnt(out); let v, r;
+    if (!(out >> top + 1)) { r = top; v = !nO ? 12 : nOut >= SEATS * 1.5 ? 10 : nOut >= SEATS ? 6 : 1; }
+    else { r = lo(m); v = n === 1 && t && nO ? 4 : n * .3 - r * .1 - (cnt(out >> top + 1) === 1 ? 1.5 : 0); }
+    if (v > bv) { bv = v; pick = s * 13 + r; }
+  }
+  return pick < 0 ? T * 13 + (nO ? lo(t) : hi(t)) : pick;
+}
+function rulePick(p) { // a sound move from simple rules, using only what seat p can see
+  if (!G.n) return leadPick(p);
+  const o = p * 4, T = G.T, L = G.L, m = H[o + L], mate = !((G.bp ^ p) & 1), last = G.n === SEATS - 1, late = G.n >= SEATS - 2; // late: no teammate still to play
+  if (m) {
+    const low = L * 13 + lo(m); if (G.bs !== L) return low;
+    const above = m >> G.br + 1; if (!above) return low;
+    const cheap = L * 13 + lo(above) + G.br + 1; if (last) return mate ? low : cheap;
+    const top = hi(m), out = FULL & ~seen[L] & ~m, boss = !(out >> top + 1), best = equal(m & -(2 << G.br), top, out);
+    if (mate) {
+      if (!(out >> G.br + 1)) return low;
+      return late && top > G.br + 1 && G.br < 10 ? L * 13 + best : low;
+    }
+    return boss || late ? L * 13 + best : low;
+  }
+  const t = H[o + T];
+  if (t && L !== T) {
+    if (mate) {
+      if (last || G.bs === T || G.br >= 10 || !((FULL & ~seen[L]) >> G.br + 1)) return throwAway(p);
+      return T * 13 + lo(t);
+    }
+    if (G.bs !== T) return T * 13 + lo(t);
+    const ab = t >> G.br + 1; if (ab) return T * 13 + lo(ab) + G.br + 1;
+  }
+  return throwAway(p);
+}
+function lay(p, c) { // put one card down in the imagined game
+  const s = c / 13 | 0, r = c % 13; H[p * 4 + s] &= ~(1 << r); seen[s] |= 1 << r;
+  if (!G.n) { G.L = s; G.bs = s; G.br = r; G.bp = p; } else if (s === G.bs ? r > G.br : s === G.T) { G.bs = s; G.br = r; G.bp = p; }
+  G.n++;
+}
+function runOut(turn, w0, w1) { // finish the imagined game; tricks for each team
+  while (w0 + w1 < SAR) {
+    while (G.n < SEATS) { lay(turn, rulePick(turn)); turn = (turn + 1) % SEATS; }
+    turn = G.bp; if (turn & 1) w1++; else w0++; G.n = 0;
+  }
+  return w0 * 16 + w1;
+}
+function facts(S, p) { // what seat p knows
+  const g = game(S); FULL = g.full; SEATS = g.n; SAR = g.sar;
+  const known = new Uint8Array(52), sn = [0, 0, 0, 0], tr = S.hands.map(() => 0), named = S.suits.map((s, q) => q === p ? -1 : s);
+  for (const [q, c] of S.hist) { known[c] = 1; sn[suitOf(c)] |= 1 << rankOf(c); if (suitOf(c) === named[q]) tr[q]++; }
+  for (const c of S.hands[p]) known[c] = 1;
+  const pool = g.deck.filter(c => !known[c]);
+  const all = !S.opt.five || S.phase === 'play', need = S.hands.map((h, q) => q === p ? (all ? 0 : SAR - h.length) : all ? h.length : SAR);
+  const mine = [0, 0, 0, 0]; for (const c of S.hands[p]) mine[suitOf(c)] |= 1 << rankOf(c);
+  return { p, pool, need, mine, sn, tr, named, voids: S.voids, fit: g.fit };
+}
+function imagine(F) { // one possible deal into W
+  const { p, pool, need, mine, voids, named, tr } = F;
+  for (let go = 0; ; go++) {
+    W.fill(0); for (let s = 0; s < 4; s++) W[p * 4 + s] = mine[s];
+    const left = need.slice(), strict = go < 24; let ok = true;
+    shuffle(pool); if (strict && F.order) pool.sort((a, b) => F.order[suitOf(a)] - F.order[suitOf(b)]);
+    for (const c of pool) {
+      const s = suitOf(c); let tot = 0;
+      for (let q = 0; q < SEATS; q++) if (left[q] && !(strict && voids[q] >> s & 1)) tot += left[q];
+      if (!tot) { ok = false; break; }
+      let x = rnd() * tot, q = 0;
+      for (; q < SEATS; q++) if (left[q] && !(strict && voids[q] >> s & 1) && (x -= left[q]) < 0) break;
+      if (q === SEATS) { ok = false; break; }
+      W[q * 4 + s] |= 1 << rankOf(c); left[q]--;
+    }
+    if (!ok) continue;
+    if (go < 8) { // whoever named a suit usually holds several of it
+      let fit = 1; for (let q = 0; q < SEATS; q++) if (named[q] >= 0 && !(voids[q] >> named[q] & 1)) fit *= F.fit[cnt(W[q * 4 + named[q]]) + tr[q]] ?? 1;
+      if (rnd() > fit) continue;
+    }
+    return;
+  }
+}
+const clock = () => (typeof performance === 'undefined' ? Date : performance).now();
+function scoreAfter(S, team, b, t) { // that team's side of the shared score once it has called b and taken t sar
+  const goal = S.opt.goal, x = S.score * (team ? -1 : 1) + points(b, t);
+  return t === SAR ? goal : !t ? -goal : Math.max(-goal, Math.min(goal, x)); // all or nothing is a moombri
+}
+function think(S, p, ms = 80, cap = 320, sure = 1) { // the strong player's card
+  const L = legal(S, p); if (L.length === 1) return L[0];
+  const F = facts(S, p), bt = S.by & 1, us = p & 1, sg = us === bt ? 1 : -1;
+  F.order = [0, 1, 2, 3].map(s => SEATS - F.voids.filter(v => v >> s & 1).length);
+  const gone = F.sn.slice(); for (const [, c] of S.trick) gone[suitOf(c)] &= ~(1 << rankOf(c)); // cards in the live trick still count
+  const cand = L.slice().sort((a, b) => a - b).filter((c, i, a) => { // of touching cards keep only the lowest
+    if (!i || suitOf(a[i - 1]) !== suitOf(c)) return true;
+    const s = suitOf(c); return ((1 << rankOf(c)) - (2 << rankOf(a[i - 1])) & ~gone[s]) !== 0;
+  });
+  if (cand.length === 1) return cand[0];
+  const plain = ruleCard(S, p, F), j = Math.max(0, cand.findIndex((c, i) => suitOf(c) === suitOf(plain) && c <= plain && !cand.some((d, n) => n > i && suitOf(d) === suitOf(c) && d <= plain)));
+  const v = new Float64Array(cand.length), sum = v.slice(), sq = v.slice(), end = clock() + ms; let n = 0;
+  for (; n < cap && (n < 12 || clock() < end); n++) {
+    imagine(F);
+    for (let i = 0; i < cand.length; i++) {
+      H.set(W); seen.set(F.sn); G.T = S.hukum; G.by = S.by; G.n = 0;
+      for (const [q, c] of S.trick) { const s = suitOf(c); seen[s] &= ~(1 << rankOf(c)); lay(q, c); }
+      lay(p, cand[i]);
+      const r = runOut((p + 1) % SEATS, S.won[0], S.won[1]);
+      v[i] = sg * scoreAfter(S, bt, S.high, bt ? r & 15 : r >> 4);
+    }
+    for (let i = 0; i < cand.length; i++) { const d = v[i] - v[j]; sum[i] += d; sq[i] += d * d; }
+  }
+  let k = j; for (let i = 0; i < cand.length; i++) if (sum[i] > sum[k] + 1e-9) k = i;
+  return sum[k] > sure * Math.sqrt(Math.max(0, sq[k] - sum[k] * sum[k] / n)) ? cand[k] : cand[j]; // the ordinary card, unless another is clearly better
+}
+function ruleCard(S, p, F = facts(S, p)) {
+  H.fill(0); for (let s = 0; s < 4; s++) H[p * 4 + s] = F.mine[s];
+  seen.set(F.sn); G.T = S.hukum; G.by = S.by; G.n = 0;
+  for (const [q, c] of S.trick) { seen[suitOf(c)] &= ~(1 << rankOf(c)); lay(q, c); }
+  return rulePick(p);
+}
+function quickCard(S, p) { // the easy player's card: simple rules, and now and then a careless one
+  const L = legal(S, p); if (L.length === 1) return L[0];
+  if (rnd() < .12) return L[rnd() * L.length | 0];
+  return ruleCard(S, p);
+}
+function rateSuit(h, T) { // rough worth of a hand (masks) with T as Hukum
+  const t = h[T]; let v = cnt(t) * 1 + (t >> 12 & 1) * 1.1 + (t >> 11 & 1) * .8 + (t >> 10 & 1) * .5 + (t >> 9 & 1) * .3;
+  for (let s = 0; s < 4; s++) if (s !== T) { const m = h[s]; v += (m >> 12 & 1) * 1 + (m >> 11 & 1) * (cnt(m) > 1 ? .6 : .35) + (m >> 10 & 1) * .2 + (m ? 0 : .3); }
+  return v;
+}
+const bestSuit = h => { let b = 0, v = -1; for (let s = 0; s < 4; s++) { const r = rateSuit(h, s); if (r > v) { v = r; b = s; } } return [b, v]; };
+function spread(S, p, T, K) { // chance that seat p's team takes exactly t sar with T as Hukum, for every t
+  const F = facts(S, p), tally = new Float64Array(14);
+  for (let k = 0; k < K; k++) {
+    imagine(F); H.set(W); seen.fill(0); G.T = T; G.by = p; G.n = 0;
+    const r = runOut(p, 0, 0); tally[p & 1 ? r & 15 : r >> 4] += 1 / K;
+  }
+  return tally;
+}
+function value(S, team, sp, b) { // points that team can expect from playing a call of b
+  let v = -S.score * (team ? -1 : 1); for (let t = 0; t < 14; t++) v += sp[t] * scoreAfter(S, team, b, t); return v;
+}
+function rivalSpread(S, p, K) { // the same for the present caller, seen from seat p
+  const g = game(S), X = S.by, T = S.suits[X], F = facts(S, p), early = S.opt.five, forced = g.opens && S.high === g.min, tally = new Float64Array(14);
+  for (let k = 0; k < K; k++) {
+    for (let go = 0; go < 10; go++) {
+      imagine(F); let h = [W[X * 4], W[X * 4 + 1], W[X * 4 + 2], W[X * 4 + 3]];
+      if (early) { // the caller judged on the first few of these cards
+        const cs = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) if (h[s] >> r & 1) cs.push([s, r]);
+        shuffle(cs); h = [0, 0, 0, 0]; for (const [s, r] of cs.slice(0, g.first)) h[s] |= 1 << r;
+      }
+      const v = rateSuit(h, T); if (v >= bestSuit(h)[1] - .3 && (forced || v >= g.bar[early ? 0 : 1] + (S.high - g.min - 1) * .7)) break;
+    }
+    H.set(W); seen.fill(0); G.T = T; G.by = X; G.n = 0;
+    const r = runOut(X, 0, 0); tally[X & 1 ? r & 15 : r >> 4] += 1 / K;
+  }
+  return tally;
+}
+function thinkBid(S, p, K = 90) { // the strong player's call as [sar, suit]; 0 sar is pass
+  const g = game(S), mine = facts(S, p).mine; let call = [0, -1], ev = -1e9;
+  const suits = [0, 1, 2, 3].map(s => [rateSuit(mine, s), s]).sort((a, b) => b[0] - a[0]).filter(([, s], i) => i < 2 || S.suits.some((t, q) => t === s && q !== p && !((q ^ p) & 1))); // its best two, and its teammates'
+  for (const [, s] of suits) {
+    const sp = spread(S, p, s, K);
+    for (let b = Math.max(g.min, S.high + 1); b <= g.sar; b++) { const v = value(S, p & 1, sp, b) - (b === g.sar ? S.opt.goal * .15 : 0); if (v > ev) { ev = v; call = [b, s]; } }
+  }
+  if (mustCall(S) || !call[0]) return call;
+  const taste = g.nerve[p] * (S.opt.five ? 1 : .5);
+  if (S.by < 0) return ev + taste / 2 > ((S.dealer ^ p) & 1 ? 2 : -2) ? call : [0, -1]; // if all pass, the dealer is stuck with it
+  const rival = (S.by ^ p) & 1, stay = value(S, S.by & 1, rivalSpread(S, p, K), S.high) * (rival ? -1 : 1);
+  return ev + (rival ? taste : -.5) > stay ? call : [0, -1];
+}
+const clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+function quickBid(S, p) { // the easy player's call
+  const g = game(S), [s, w] = bestSuit(facts(S, p).mine), want = Math.floor(g.min + (w + (rnd() - .5) * 1.6 - g.mid[S.opt.five ? 0 : 1]) * .9);
+  if (S.by < 0) return mustCall(S) || want >= g.min ? [clampTo(want, g.min, g.min + 2), s] : [0, -1];
+  return !((S.by ^ p) & 1) || want <= S.high ? [0, -1] : [S.high + 1, s];
+}
+</script>
+<script>
+{
+/* ---------- Pictures ---------- */
+const $ = id => document.getElementById(id), T = $('t');
+const FACES = ['Dadi', 'Chacha', 'Mausi', 'Nana', 'Didi', 'Bhaiya'], CAST = { 4: ['Bhaiya', 'Chacha', 'Dadi', 'Mausi'], 6: ['Bhaiya', 'Chacha', 'Dadi', 'Nana', 'Didi', 'Mausi'] }, SUIT = ['Spades', 'Hearts', 'Clubs', 'Diamonds'];
+const RANK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], WORD = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King', 'Ace'];
+const label = c => `${WORD[rankOf(c)]} of ${SUIT[suitOf(c)].toLowerCase()}`, tint = s => s & 1 ? 'r' : 'k', low = s => SUIT[s].toLowerCase();
+const pip = (s, x = 0, y = 0, w = 24, more = '') => `<use href="#s${s}" class="${tint(s)}" x="${x}" y="${y}" width="${w}" height="${w}" ${more}/>`;
+const icon = s => `<svg viewBox="0 0 24 24" aria-hidden="true">${pip(s)}</svg>`;
+
+const SIX = [[45, 30], [77, 30], [45, 70], [77, 70], [45, 110], [77, 110]], EIGHT = [[45, 25], [77, 25], [45, 55], [77, 55], [45, 85], [77, 85], [45, 115], [77, 115]];
+const PIPS = { 2: [[61, 30], [61, 110]], 3: [[61, 30], [61, 70], [61, 110]], 4: [SIX[0], SIX[1], SIX[4], SIX[5]], 5: [SIX[0], SIX[1], SIX[4], SIX[5], [61, 70]], 6: SIX,
+  7: [...SIX, [61, 50]], 8: [...SIX, [61, 50], [61, 90]], 9: [...EIGHT, [61, 70]], 10: [...EIGHT, [61, 40], [61, 100]] };
+const SKIN = '#c98d5f', SKIN2 = '#a96d42', HAIR = '#221a19', GOLD = '#ffb31c';
+function court(r, s) { // Ghulam, Begum, Badshah in a cusped window
+  const robe = ['#1d3b63', '#c2242c', '#0f5a56', '#d4501c'][s], bg = s & 1 ? '#ffe6bd' : '#d3e9e3', line = `stroke="${HAIR}" fill="none" stroke-linecap="round"`;
+  const face = (y = 0) => `<path d="M26 78h12v13q-6 6-12 0z" fill="${SKIN2}"/><path d="M19.5 61c0-11 5-16 12.5-16s12.5 5 12.5 16S39 83 32 83 19.5 72 19.5 61z" fill="${SKIN}"/><path d="M36 45.5c5.5 1.5 8.5 6.5 8.5 15.5C44.5 72 39 83 32 83c6-6 8-24 4-37.5z" fill="${SKIN2}" opacity=".55"/>`;
+  const eyes = `<g fill="${HAIR}"><ellipse cx="26.8" cy="62" rx="1.9" ry="1.7"/><ellipse cx="37.2" cy="62" rx="1.9" ry="1.7"/></g><path d="M23.5 58q3.3-2.4 6.3-.300M34.2 57.7q3-2.1 6.3.300" ${line} stroke-width="1.5"/><path d="M32 62c0 3-2 4.5-.500 6h1.7" stroke="#80492a" stroke-width="1.2" fill="none"/>`;
+  const body = `<path d="M2 122c0-24 12-33 30-33s30 9 30 33z" fill="${robe}"/>`;
+  const art = r === 11 ? body + `<path d="M23 90.5 32 122l9-31.5q-9 5-18 0z" fill="${GOLD}"/><path d="M20 93q12 16 24 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="0 3.6" stroke-linecap="round"/>` + face()
+      + `<path d="M19.5 62c.500 15 5 26 12.5 26s12-11 12.5-26c-1.5 6-4 8.5-7.5 9h-10c-3.5-.500-6-3-7.5-9z" fill="${HAIR}"/><path d="M29 75q3 2 6 0" stroke="#c96a5a" stroke-width="1.7" fill="none"/>` + eyes
+      + `<path d="M15.5 57C10 41 18 26 33 26s21.5 14 15.5 31c-9-7-24-7-33 0z" fill="${GOLD}"/><path d="M17 46q14-14 30-11M16 53q15-13 33-7M22 33q8-4 17-3" stroke="#d98a00" stroke-width="1.6" fill="none"/><path d="M32 49l4.5-7-4.5-7-4.5 7z" fill="${robe}"/><path d="M32 35c-5-7-1-14 5-17-1 6 1 11-5 17z" fill="#fff"/>`
+    : r === 10 ? `<path d="M3 122C2 84 8 33 32 33s30 51 29 89z" fill="${robe}"/><path d="M12 122C9 84 14 41 32 41s23 43 20 81" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="M18 122c0-20 4-29 14-33 10 4 14 13 14 33z" fill="${GOLD}"/><path d="M18 68c-2-15 4-24.5 14-24.5S48 53 46 68z" fill="${HAIR}"/>` + face()
+      + `<path d="M32 44.5c-7 0-12.5 5-12.5 15 3-6 7-9.5 12.5-11 5.5 1.5 9.5 5 12.5 11 0-10-5.5-15-12.5-15z" fill="${HAIR}"/>` + eyes + `<path d="M32 43v8" stroke="${GOLD}" stroke-width="1.6"/><circle cx="32" cy="53" r="2.3" fill="${GOLD}"/><circle cx="35.6" cy="69" r="2.2" fill="none" stroke="${GOLD}" stroke-width="1.1"/><path d="M28 74q4-2 8 0-4 4.5-8 0z" fill="#a8242c"/><path d="M22 92q10 13 20 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="0 3.6" stroke-linecap="round"/><g fill="${GOLD}"><circle cx="18.8" cy="73" r="2.4"/><circle cx="45.2" cy="73" r="2.4"/></g>`
+    : body + `<path d="M22 91l10 9 10-9v31H22z" fill="#fff"/><path d="M32 100v22" stroke="${robe}" stroke-width="1.5" stroke-dasharray="1.5 4"/><path d="M18 66c-2-16 4-22 14-22s16 6 14 22z" fill="${HAIR}"/>` + face() + eyes
+      + `<path d="M32 71c-3-1.5-6-1-8 1.5 3 .700 5.5.500 8-.500 2.5 1 5 1.2 8 .500-2-2.5-5-3-8-1.5z" fill="${HAIR}"/><path d="M29 76.5q3 2 6 0" stroke="#8c3b2d" stroke-width="1.5" fill="none"/><path d="M17.5 55C17 41 22 34 33 34c10 0 14.5 7 13.5 21-9-5.5-20-5.5-29 0z" fill="${robe}"/><path d="M17.5 55c9-5.5 20-5.5 29 0v-5c-9-5.5-20-5.5-29 0z" fill="${GOLD}"/><circle cx="45" cy="74" r="1.9" fill="${GOLD}"/>`;
+  return `<g transform="translate(31 9)"><clipPath id="q${s}${r}"><path d="M0 122V34c5 0 8-3 8.5-8 5 0 8-3 8.5-7C24 18 29 13 32 3c3 10 8 15 15 16 .500 4 3.5 7 8.5 7 .500 5 3.5 8 8.5 8v88z"/></clipPath><g clip-path="url(#q${s}${r})"><path d="M0 0h64v122H0z" fill="${bg}"/>${art}</g><path d="M0 122V34c5 0 8-3 8.5-8 5 0 8-3 8.5-7C24 18 29 13 32 3c3 10 8 15 15 16 .500 4 3.5 7 8.5 7 .500 5 3.5 8 8.5 8v88z" fill="none" class="${tint(s)}" style="stroke:var(${s & 1 ? '--red' : '--ink'});fill:none" stroke-width="1.8"/></g>`;
+}
+function face(c) {
+  const s = suitOf(c), r = rankOf(c), n = r + 2; let mid;
+  if (r === 12) mid = pip(s, 31, 42, 62) + `<g transform="translate(62 ${[79, 68, 75, 73][s]})" fill="#fff">${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cy="-7" rx="2.5" ry="4.3" transform="rotate(${a})"/>`).join('')}<circle r="2.4"/></g>`;
+  else if (r > 8) mid = court(r, s);
+  else { const w = n > 8 ? 19 : 22; mid = PIPS[n].map(([x, y]) => pip(s, x - w / 2, y - w / 2, w, y > 70 ? `transform="rotate(180 ${x} ${y})"` : '')).join(''); }
+  return `<svg class="f" viewBox="0 0 100 140" aria-hidden="true"><text x="17" y="31" text-anchor="middle" class="${tint(s)}" ${n === 10 ? 'textLength="28" lengthAdjust="spacingAndGlyphs"' : ''}>${RANK[r]}</text>${pip(s, 6.5, 42, 21)}${mid}</svg>`;
+}
+
+const eye = (x, y, look, r = 3.5) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="${r}" fill="#fff"/><circle cx="${x + look}" cy="${y + .300}" r="2.5" fill="${HAIR}"/>`;
+const BUST = {
+  Dadi: `<path d="M8 132c0-26 9-36 17-47C22 38 37 11 60 11s38 27 35 74c8 11 17 21 17 47z" fill="#fff6e4"/><path d="M60 11c23 0 38 27 35 74 8 11 17 21 17 47H86c6-34 6-100-26-121z" fill="#e6d6b6"/><path d="M36 62C33 37 45 25 60 25s27 12 24 37z" fill="#dcdad6"/><path d="M60 25v11" stroke="#b9b5ae" stroke-width="1.5"/>
+    <path d="M38.5 56c0-14 9-21 21.5-21s21.5 7 21.5 21c0 19-9 32-21.5 32S38.5 75 38.5 56z" fill="#c58a5c"/><path d="M68 36.5c8.5 3 13.5 9.5 13.5 19.5 0 19-9 32-21.5 32 12-9 15-34 8-51.5z" fill="#a86f45"/>
+    <path d="M32 132C28 100 27 72 31 54c4-21 14-32 29-32s25 11 29 32c4 18 3 46-1 78" fill="none" stroke="#c2242c" stroke-width="5"/><circle cx="60" cy="46" r="2.5" fill="#c2242c"/><path d="M44 49q6-4 11 0M65 49q5-4 11 0" stroke="#efece6" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <g class="eye" fill="${HAIR}"><ellipse cx="50.5" cy="59.5" rx="2.5" ry="2.8"/><ellipse cx="69.5" cy="59.5" rx="2.5" ry="2.8"/></g><g fill="#fff3" stroke="#2a2320" stroke-width="2.2"><circle cx="50.5" cy="59" r="8"/><circle cx="69.5" cy="59" r="8"/><path d="M58.5 58q1.5-1.5 3 0M42.5 57l-4-2M77.5 57l4-2" fill="none"/></g>
+    <path d="M60 62c-1 4-3 5.5-1 7h3" stroke="#8a5534" stroke-width="1.8" fill="none"/><path d="M50 75q10 9 20 0" stroke="#7a2f22" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M46 72q-2 3 0 6M74 72q2 3 0 6" stroke="#9a6440" stroke-width="1.5" fill="none"/>`,
+  Chacha: `<path d="M6 132c0-28 14-38 36-42h36c22 4 36 14 36 42z" fill="#f7f2e6"/><path d="M6 132c0-28 14-38 34-41.5L54 132zM114 132c0-28-14-38-34-41.5L66 132z" fill="#f0a21c"/><path d="M114 132c0-28-14-38-34-41.5L74 108l20 24z" fill="#c97f0c"/><path d="M49 80h22v13q-11 11-22 0z" fill="#8c5330"/><circle cx="37" cy="57" r="5.5" fill="#a5673d"/><circle cx="83" cy="57" r="5.5" fill="#8c5330"/>
+    <path d="M37.5 50c0-17 9-26 22.5-26s22.5 9 22.5 26c0 21-9 38-22.5 38S37.5 71 37.5 50z" fill="#b4754a"/><path d="M69 25.5c9 3 13.5 11 13.5 24.5 0 21-9 38-22.5 38 13-10 17-40 9-62.5z" fill="#965b35"/>
+    <path d="M36 54C31 29 42 14 62 14c18 0 27 14 22 39-2-9-4-14-8-18-12 2-22 0-30-5-5 5-8 13-10 24z" fill="#2a2321"/><path d="M36 54c-1.5-6-1.5-11-.500-16l4 3c-1.5 4-3 8-3.5 13zM84 53c1.5-6 1.5-10 .500-15l-4 3c1.5 4 3 7 3.5 12z" fill="#a7a19b"/>
+    <path d="M42 47q7-6 14-1M64 45q7-5 14 1.5" stroke="#1f1a18" stroke-width="4" fill="none" stroke-linecap="round"/><g class="eye">${eye(50, 55, 1.8)}${eye(70, 55, 1.8)}</g><path d="M60 54c0 6-5 9-2 12q3 2 6 0" stroke="#74421f" stroke-width="2" fill="none"/>
+    <path d="M60 70c-5-4-13-3-18 4-2 3-5 3-7 1 1 7 7 9 13 5 4-2.5 8-4 12-4s8 1.5 12 4c6 4 12 2 13-5-2 2-5 2-7-1-5-7-13-8-18-4z" fill="#211b19"/><path d="M53 81q7 4 14 0" stroke="#6a2a1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  Mausi: `<path d="M29 64C24 31 38 12 60 12s36 19 31 52c-1 12-3 21-7 28H36c-4-7-6-16-7-28z" fill="#1e1716"/><path d="M8 132c0-28 14-36 34-41h36c20 5 34 13 34 41z" fill="#d42a73"/><path d="M112 132c0-28-14-36-34-41L70 106l18 26z" fill="#a51a55"/><path d="M18 100l22-9 22 41H36z" fill="#ffb31c"/><path d="M50 79h20v13q-10 10-20 0z" fill="#a66c43"/>
+    <path d="M38.5 55c0-16 9-25 21.5-25s21.5 9 21.5 25c0 19-9 33-21.5 33S38.5 74 38.5 55z" fill="#d29a6c"/><path d="M69 31.5c8 3.5 12.5 11 12.5 23.5 0 19-9 33-21.5 33 13-10 16-38 9-56.5z" fill="#b57a4d"/>
+    <path d="M60 27c-15 0-24 10-22.5 31C42 46 50 38 60 34c10 4 18 12 22.5 24C84 37 75 27 60 27z" fill="#1e1716"/><circle cx="60" cy="47" r="2.7" fill="#c2242c"/><path d="M44 50q6-4 12 0M65 48.5q6-4.5 12 1" stroke="#1e1716" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g class="eye">${eye(50, 57.5, -1.8)}${eye(70, 57.5, -1.8)}</g><path d="M44 55.5q6-4 12 1M64 56.5q6-5 12-1" stroke="#1e1716" stroke-width="2" fill="none"/><path d="M60 58c0 5-4 7-1.5 9.5h4" stroke="#8f5a35" stroke-width="1.8" fill="none"/><circle cx="55.5" cy="66" r="1.4" fill="#ffe07a"/><path d="M51 75q9-3 18-2-7 9-18 2z" fill="#a8242c"/>
+    <g fill="#ffb31c"><circle cx="37" cy="70" r="2.6"/><path d="M33 80q4-9 8 0z"/><circle cx="83" cy="70" r="2.6"/><path d="M79 80q4-9 8 0z"/></g><path d="M86 80c9 9 12 22 8 38-2 8-9 8-10 1 4-12 2-24-5-32z" fill="#1e1716"/><path d="M88 92l8 3M90 102l6 1M89 111l6-1" stroke="#4a3a37" stroke-width="1.6"/><circle cx="90" cy="120" r="4" fill="#ff7a1a"/>`,
+  Nana: `<path d="M6 132c0-28 14-38 36-42h36c22 4 36 14 36 42z" fill="#f7f2e6"/><path d="M6 132c0-28 14-38 34-41.5L54 132zM114 132c0-28-14-38-34-41.5L66 132z" fill="#8a2436"/><path d="M114 132c0-28-14-38-34-41.5L74 108l20 24z" fill="#651626"/><path d="M49 80h22v13q-11 11-22 0z" fill="#9a6238"/><circle cx="36.5" cy="57" r="5.5" fill="#bd8152"/><circle cx="83.5" cy="57" r="5.5" fill="#9a6238"/>
+    <path d="M37 47c0-18 10-28 23-28s23 10 23 28c0 23-9 41-23 41S37 70 37 47z" fill="#cb9062"/><path d="M69 20.5c9 3 14 12 14 26.5 0 23-9 41-23 41 13-10 17-44 9-67.5z" fill="#a9713f"/><path d="M46 29q6-5 13-5" stroke="#e8bd94" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M38 63c-6-6-7-20-1-29 3 5 2 10 2 15zM82 63c6-6 7-20 1-29-3 5-2 10-2 15z" fill="#efece6"/>
+    <path d="M42 48q7-6 14-1M64 47q7-5 14 1" stroke="#f3f0ea" stroke-width="4.5" fill="none" stroke-linecap="round"/><g class="eye" fill="${HAIR}"><ellipse cx="49.5" cy="57.5" rx="2.5" ry="2.7"/><ellipse cx="70.5" cy="57.5" rx="2.5" ry="2.7"/></g><g fill="#fff3" stroke="#3a2f2a" stroke-width="2"><rect x="40.5" y="51.5" width="17" height="12" rx="3.5"/><rect x="62.5" y="51.5" width="17" height="12" rx="3.5"/><path d="M57.5 56h5" fill="none"/></g>
+    <path d="M60 58c0 6-5 8-2 11q3 2 6 0" stroke="#84522c" stroke-width="2" fill="none"/><path d="M53 82q7 4 14 0" stroke="#7a3526" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M60 71c-7-4-15-2-19 6 7 4 14 4 19 1 5 3 12 3 19-1-4-8-12-10-19-6z" fill="#f3f0ea"/><path d="M60 71c7-4 15-2 19 6-7 4-14 4-19 1z" fill="#d9d3c8"/>`,
+  Didi: `<circle cx="60" cy="14" r="11.5" fill="#2e1d18"/><path d="M33 62C28 33 40 17 60 17s32 16 27 45c-1 8-3 15-6 19H39c-3-4-5-11-6-19z" fill="#2e1d18"/><path d="M8 132c0-28 14-36 34-41h36c20 5 34 13 34 41z" fill="#fff"/><path d="M8 132c0-28 14-36 33-40.5L50 132zM112 132c0-28-14-36-33-40.5L70 132z" fill="#3f74b8"/><path d="M112 132c0-28-14-36-33-40.5L76 110l14 22z" fill="#2c558b"/><path d="M50 79h20v13q-10 10-20 0z" fill="#93603a"/>
+    <path d="M38.5 55c0-16 9-25 21.5-25s21.5 9 21.5 25c0 19-9 33-21.5 33S38.5 74 38.5 55z" fill="#c08457"/><path d="M69 31.5c8 3.5 12.5 11 12.5 23.5 0 19-9 33-21.5 33 13-10 16-38 9-56.5z" fill="#a46a41"/><path d="M60 25c-15 0-25 10-23 31 2-9 7-14 14-17 9 4 20 1 26-5 3 5 5 12 6 21 3-19-8-30-23-30z" fill="#2e1d18"/>
+    <path d="M44 50.5q6-4 12-.500M65 50q6-3.5 11 .500" stroke="#2e1d18" stroke-width="2.7" fill="none" stroke-linecap="round"/><g class="eye">${eye(50, 58, -1.6)}${eye(70, 58, -1.6)}</g><path d="M60 58c0 5-4 7-1.5 9.5h4" stroke="#7d4a28" stroke-width="1.8" fill="none"/><path d="M50 74q10 11 20 0z" fill="#fff" stroke="#8c3b2d" stroke-width="2.2" stroke-linejoin="round"/>
+    <g fill="none" stroke="#ffb31c" stroke-width="2.2"><circle cx="37.5" cy="73" r="3.8"/><circle cx="82.5" cy="73" r="3.8"/></g><path d="M45 6l31 15" stroke="#ffb31c" stroke-width="3.5" stroke-linecap="round"/>`,
+  Bhaiya: `<path d="M6 132c0-28 14-38 36-42h36c22 4 36 14 36 42z" fill="#f0643c"/><path d="M11 112q49 12 98 0l3 11q-52 12-104 0z" fill="#fff6e4"/><path d="M114 132c0-28-14-38-36-42l-7 12 20 30z" fill="#00000026"/><path d="M49 79h22v13q-11 10-22 0z" fill="#9c6239"/><circle cx="37" cy="57" r="5.5" fill="#b97d4f"/><circle cx="83" cy="57" r="5.5" fill="#9c6239"/>
+    <path d="M37.5 51c0-17 9-26 22.5-26s22.5 9 22.5 26c0 21-9 37-22.5 37S37.5 72 37.5 51z" fill="#c98d5c"/><path d="M69 26.5c9 3 13.5 11 13.5 24.5 0 21-9 37-22.5 37 13-10 17-39 9-61.5z" fill="#ad7145"/><path d="M40 64c2 15 9 24 20 24s18-9 20-24c-4 9-11 14-20 14s-16-5-20-14z" fill="#1c1513" opacity=".2"/>
+    <path d="M36 53C32 29 42 11 63 12c17 1 25 14 21 40-2-9-5-14-9-18-12 1-23-1-30-6-4 6-7 13-9 25z" fill="#1c1513"/><path d="M45 26C45 9 64 2 79 14c-5-1-9 0-11 3 6-1 11 2 14 8-12-6-24-5-37 1z" fill="#2c211e"/>
+    <path d="M43 48q7-5 13-1M64 47q6-4 13 1" stroke="#1c1513" stroke-width="3.4" fill="none" stroke-linecap="round"/><g class="eye">${eye(50, 56, 0)}${eye(70, 56, 0)}</g><path d="M60 56c0 6-4 8-2 11q3 2 5 0" stroke="#80492a" stroke-width="1.9" fill="none"/><path d="M50 75q10 8 20-1" stroke="#8c3b2d" stroke-width="2.6" fill="none" stroke-linecap="round"/>` };
+
+/* ---------- Where everything sits ---------- */
+let L = {}, S = null, rec = { w: 0, l: 0 }, opt = { six: false, five: true, goal: 52, hard: true };
+// names people type reach other screens, so anything that could be markup is dropped here
+const clean = v => typeof v !== 'string' ? '' : [...v.replace(/'/g, '’').replace(/[<>&"`\\\u0000-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim()].slice(0, 12).join('');
+const name = p => S.names?.[p] || (p ? CAST[game(S).n][p] : 'You'), seats = () => Array.from({ length: game(S).n - 1 }, (_, i) => i + 1); // everyone but you
+const TEAM = t => S.opt.six ? ['Your team', 'Their team'][t] : `${name(t)} & ${name(t + 2)}`, squad = t => S.opt.six ? ['your team', 'their team'][t] : `${t ? name(1) : 'you'} and ${name(t + 2)}`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), f1 = v => Math.round(v * 10) / 10;
+function measure() {
+  const g = game(S), six = g.n > 4, vw = T.clientWidth, vh = T.clientHeight, cw = clamp(Math.min(vw * .16, vh * .125), 54, 104), ch = cw * 1.4, pad = Math.max(8, vw * .015);
+  const one = (Math.min(vw, 1000) - 2 * pad - cw) / (g.sar - 1) >= 38, bw = six ? clamp(Math.min(vw * .2, vh * .135), 62, 124) : clamp(Math.min(vw * .235, vh * .175), 70, 150), bh = bw * 1.1;
+  const hand = one ? vh - ch - 20 : vh - ch * 1.62 - 10, strip = hand - 58, top = 108, cx = vw / 2;
+  const side = Math.max(bw * .5 + 3, six ? 0 : cw * .87, cx - cw * 1.75 - bw * .78); let cy, seat; // seat: middle, top, and which side of the table
+  if (six) {
+    const a = top + bh + 24, b = strip - 30, up = top + bh * .12, low = up + bh + 34, out = Math.max(bw * .5 + 3, side - bw * .4); cy = clamp((a + b) / 2, a + ch * .9, Math.max(a + ch * .9, b - ch * .9));
+    const dn = vw > 760 ? clamp(cy - bh * .2, low, Math.max(low, strip - bh - 44)) : low; seat = [null, [out, dn, 'l'], [side, up, 'l'], [cx, top, 't'], [vw - side, up, 'r'], [vw - out, dn, 'r']];
+  } else {
+    const y = Math.max(top + bh + ch * .78, (top + bh + strip) / 2), low = top + bh * .8, sy = clamp(y - bh * .9, low, Math.max(low, vh - (one ? ch : ch * 1.62) - 218 - bh * 1.25)); cy = Math.min(y, strip - ch * .92);
+    seat = [null, [side, sy, 'l'], [cx, top, 't'], [vw - side, sy, 'r']];
+  }
+  L = { vw, vh, cw, ch, pad, one, bw, bh, hand, strip, cx, cy, wall: top + bh * .66, top, seat };
+  T.style.setProperty('--cw', cw + 'px');
+}
+function drawScene() {
+  const { vw, vh, wall, cx, cw, ch, bw, bh, hand, top } = L, dT = top + bh * .84, dB = hand + ch * .42, w1 = Math.min(vw * 1.02, cw * 5.6 + bw * 3), w0 = w1 * .8;
+  const at = (t, v) => { const w = w0 + (w1 - w0) * v; return `${f1(cx + (t - .5) * w)} ${f1(dT + (dB - dT) * v)}`; };
+  const band = (a, b, c, u = 0, v = 1) => `<path d="M${at(a, u)}L${at(b, u)} ${at(b, v)} ${at(a, v)}z" fill="${c}"/>`;
+  const zig = (t, w, c) => { let d = ''; for (let i = 0; i <= 18; i++) d += (i ? 'L' : 'M') + at(t + (i & 1 ? w : 0), i / 18); return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(cw * .055)}" stroke-linejoin="round"/>`; };
+  const dia = (r, k, c) => `<path d="M${at(.5, .5 - k)}L${at(.5 + r, .5)} ${at(.5, .5 + k)} ${at(.5 - r, .5)}z" fill="${c}"/>`;
+  let fr = ''; for (let i = 0; i <= 26; i++) for (const e of [0, 1]) { const [x, y] = at(e, i / 26).split(' '); fr += `M${x} ${y}l${e ? 11 : -11} 5`; }
+  let gr = ''; for (let i = -9; i <= 9; i++) gr += `M${f1(cx + i * vw * .09)} ${wall}L${f1(cx + i * vw * .2)} ${vh}`; for (const v of [.1, .24, .43, .68]) gr += `M0 ${f1(wall + (vh - wall) * v)}H${vw}`;
+  const beam = (x, w, k) => `<path d="M${f1(vw * x)} ${wall}H${f1(vw * (x + w))}L${f1(vw * (x + w - k))} ${vh}H${f1(vw * (x - k * 1.3))}z" fill="url(#jl)"/>`;
+  const wide = vw > 760, u = clamp(vw / 1100, .8, 1.25);
+  const win = !wide ? '' : `<g transform="translate(${f1(Math.max(70, cx - cw * 3.6 - 60))} ${f1(wall - 118 * u)}) scale(${u})"><path d="M0 92V34C0 14 14 8 30-6 46 8 60 14 60 34v58z" fill="var(--lit)"/><path d="M0 92V34C0 14 14 8 30-6 46 8 60 14 60 34v58z" fill="url(#jw)"/><path d="M0 92V34C0 14 14 8 30-6 46 8 60 14 60 34v58z" fill="none" stroke="var(--chalk)" stroke-width="5"/><path d="M-9 92h78v8H-9z" fill="var(--chalk)"/></g>`;
+  const plant = !wide ? '' : `<g transform="translate(${f1(Math.min(vw - 110, cx + cw * 3.6 + 20))} ${f1(wall + 12)}) scale(${u})"><ellipse cx="30" cy="4" rx="34" ry="6" fill="#0003"/><g fill="#3f8f3a"><path d="M30-34c-3-22 2-38 8-50 4 16 2 34-4 50zM28-34c-12-12-24-18-34-20 4 14 18 24 32 24zM32-34c10-14 24-22 36-24-4 16-18 26-34 28z"/></g><g fill="#5bb14c"><path d="M28-34c-8-16-18-26-26-32 0 16 10 30 24 36zM33-34c4-18 14-30 24-36 0 18-8 32-22 40z"/></g><path d="M8-36h44l-6 38H14z" fill="#d9672c"/><path d="M34-36h18l-6 38H34z" fill="#b04a1b"/><path d="M4-42h52v9H4z" fill="#e88244"/></g>`;
+  const chai = vw < 560 ? '' : `<g transform="translate(${f1(L.seat.at(-1)[0] + bw * .62)} ${f1(L.seat.at(-1)[1] + bh * 1.18)}) scale(${u * .9})"><ellipse cx="12" cy="33" rx="22" ry="6" fill="#0004"/><path d="M0 0h24l-4 33H4z" fill="#ffffff59"/><path d="M1 8h22l-3 25H4z" fill="#b8692f"/><path d="M1 8h22l-.600 5H1.6z" fill="#e2a768"/><path d="M6 0l2 33M12 0v33M18 0l-2 33" stroke="#fff6" stroke-width="1.5"/></g>`;
+  const lalten = `<g transform="translate(${f1(cx - bw * 1.02)} ${f1(wall + bh * .13)}) scale(${f1(bw / 105)})"><ellipse rx="20" ry="4.5" fill="#0004"/><path d="M-13-24C-22-62 22-62 13-24" fill="none" stroke="#22343a" stroke-width="2"/><path d="M-8-11C-15-20-13-32-7-38H7C13-32 15-20 8-11z" fill="var(--lamp)"/><path d="M0-13C-6-19-2-26 0-32 3-26 6-19 0-13z" fill="var(--flame)"/><path d="M-11-9C-18-22-16-37-7-43M11-9C18-22 16-37 7-43" fill="none" stroke="#22343a" stroke-width="2.5"/><path d="M-14 0l2-11h24l2 11zM-9-38H9L5-46H-5zM-4-51h8v6h-8z" fill="#22343a"/><path d="M4-11h8l2 11H6zM2-38h7l-4-8H2z" fill="#0e1b1f"/></g>`;
+  $('scene').innerHTML = `<svg viewBox="0 0 ${vw} ${vh}"><defs><linearGradient id="wg" x2="0" y2="1"><stop stop-color="var(--wall)"/><stop offset="1" stop-color="var(--wall2)"/></linearGradient><linearGradient id="fg" x2="0" y2="1"><stop stop-color="var(--floor2)"/><stop offset=".6" stop-color="var(--floor)"/></linearGradient>
+    <radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="${f1(cx)}" cy="${f1(wall)}" r="${f1(Math.max(vw * .55, 330))}"><stop stop-color="var(--glow)"/><stop offset="1" stop-color="var(--glow0)"/></radialGradient>
+    <pattern id="jl" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="skewX(-24) scale(1.15 .8)"><g fill="var(--sun)"><path d="M23 3l6 11 12 0-6 9 6 9-12 0-6 11-6-11-12 0 6-9-6-9 12 0z"/><circle cx="0" cy="0" r="6"/><circle cx="46" cy="0" r="6"/><circle cx="0" cy="46" r="6"/><circle cx="46" cy="46" r="6"/></g></pattern>
+    <pattern id="jw" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 0l15 15M15 0L0 15M7.5 0v15M0 7.5h15" stroke="var(--dado)" stroke-width="2.6"/></pattern></defs>
+    <path d="M0 0h${vw}v${f1(wall)}H0z" fill="url(#wg)"/><path d="M0 ${f1(wall - bh * .34)}h${vw}V${f1(wall)}H0z" fill="var(--dado)"/><path d="M0 ${f1(wall - bh * .34)}h${vw}" stroke="var(--chalk)" stroke-width="3"/>
+    <path d="M0 ${f1(wall)}h${vw}V${vh}H0z" fill="url(#fg)"/><path d="${gr}" stroke="var(--groove)" stroke-width="1.5" opacity=".5"/>${win}${plant}${lalten}${[['#0004', 3, ''], ['#d8b36c', 0, ''], ['#a67c39', 0, 'stroke-dasharray="2 5"']].map(([c, y, m]) => `<path d="M0 ${46 + y}Q${f1(cx)} ${70 + y} ${vw} ${46 + y}" stroke="${c}" stroke-width="5" fill="none" ${m}/>`).join('')}
+    <path d="M${at(0, 1)}L${at(1, 1)}l6 9H${f1(cx - w1 / 2 - 2)}z" fill="#0004"/><path d="${fr}" stroke="var(--chalk)" stroke-width="2.5"/>
+    ${band(0, 1, 'var(--dari)')}${band(0, 1, 'var(--dari2)', 0, .05)}${band(0, 1, 'var(--dari2)', .93, 1)}${band(.03, .055, 'var(--mari)')}${band(.075, .165, 'var(--red)')}${band(.185, .2, 'var(--chalk)')}${band(.945, .97, 'var(--mari)')}${band(.835, .925, 'var(--red)')}${band(.8, .815, 'var(--chalk)')}${zig(.09, .06, 'var(--chalk)')}${zig(.85, .06, 'var(--chalk)')}
+    ${dia(.27, .43, 'var(--dari2)')}${dia(.235, .375, 'var(--dari)')}${dia(.205, .325, 'var(--dari2)')}
+    ${beam(.56, .13, .2)}${beam(.75, .13, .22)}${chai}<path d="M0 0h${vw}v${vh}H0z" fill="url(#gl)"/></svg>`;
+  for (const p of seats()) { const [x, y] = L.seat[p], b = $('b' + p); b.style.cssText = `width:${f1(bw)}px;height:${f1(bh)}px;transform:translate(${f1(x - bw / 2)}px,${f1(y)}px)`; }
+}
+function seatUp() { // lay the table for this game
+  measure(); drawScene(); $('name').innerHTML = S.opt.six ? 'छकड़ी <small lang="en">Chakdi</small>' : 'चौकड़ी <small lang="en">Chaukdi</small>';
+  for (let p = 1; p < 6; p++) { const on = p < game(S).n; for (const k of 'bnw') $(k + p).hidden = !on; if (!on) continue;
+    const f = FACES[S.faces?.[p] ?? FACES.indexOf(CAST[game(S).n][p])], gaze = { Chacha: 1, Mausi: -1, Didi: -1 }[f] ?? 0, away = { l: -1, r: 1, t: 0 }[L.seat[p][2]]; // nobody looks away from the table
+    $('b' + p).innerHTML = `<svg viewBox="0 0 120 132" width="100%" height="100%" aria-hidden="true"><g ${gaze && gaze === away ? 'transform="translate(120) scale(-1 1)"' : ''}>${BUST[f]}</g></svg>`; }
+}
+const pts = (sc, t) => Math.max(0, t ? -sc : sc); // a team's points: only the side in front has any
+function drawScore() {
+  const e = $('score'), g = S.opt.goal, sc = S.score, a = pts(sc, 0), b = pts(sc, 1), far = Math.min(50, Math.abs(sc) / g * 50), key = [g, sc, TEAM(0), TEAM(1)].join('|');
+  if (e.dataset.k === key) return; const old = e.dataset.k; e.dataset.k = key;
+  if (!e.firstChild) e.innerHTML = '<b></b><small></small><b></b><span class="num"></span><span class="bar"><i></i></span><span class="num"></span>';
+  e.querySelectorAll('b').forEach((x, t) => x.textContent = TEAM(t)); const [x, y] = e.querySelectorAll('.num'), i = e.querySelector('i'); const m = e.querySelector('small'); m.textContent = `Score, first to ${g}`; if (m.scrollWidth > m.clientWidth) m.textContent = `Score to ${g}`; // long names
+  x.textContent = a; y.textContent = b; x.classList.toggle('lead', a > 0); y.classList.toggle('lead', b > 0);
+  i.style.left = a ? 50 - far + '%' : '50%'; i.style.right = b ? 50 - far + '%' : '50%';
+  e.setAttribute('aria-label', `Score: ${squad(0)} ${a}, ${squad(1)} ${b}. First to ${g} wins. Open the score sheet`);
+  if (old && !old.startsWith(`${g}|${sc}|`)) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+}
+function openSheet() {
+  const n = S.log.length, gap = S.hand - n - (/^(done|over)$/.test(S.phase) ? 0 : 1);
+  $('sheetNote').textContent = `One shared score: points you win first cancel the other side's lead, then build yours. First to ${S.opt.goal} wins.${n && gap > 0 ? ' Earlier hands are not listed.' : ''}`;
+  $('sheetRows').innerHTML = !n ? '<p>No finished hands yet. Each one is added here with its points.</p>' : `<table><thead><tr><th>Hand</th><th>Call</th><th>Took</th><th>${TEAM(0)}</th><th>${TEAM(1)}</th></tr></thead><tbody>${S.log.map(([p, b, s, got, d, sc], i) =>
+    `<tr><td>${i + 1 + Math.max(0, gap)}</td><td>${p ? name(p) : 'You'} ${b} ${icon(s)}<span class="off">${low(s)}</span></td><td>${got}</td>${[0, 1].map(t => `<td>${pts(sc, t)}${(d < 0) === !!t ? ` <small>+${Math.abs(d)}</small>` : ''}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table>`;
+  $('sheet').showModal(); $('sh').focus(); $('sheet').scrollTop = 0;
+}
+
+/* ---------- Cards on the table ---------- */
+const els = [], ORDER = c => suitOf(c) * 13 + 12 - rankOf(c);
+{ let h = ''; for (let i = 0; i < 52; i++) { const c = (i / 13 | 0) * 13 + 12 - i % 13; h += `<button type="button" class="card" id="c${c}" data-c="${c}" aria-label="${label(c)}" tabindex="-1">${face(c)}<svg class="b" viewBox="0 0 100 140" aria-hidden="true"><use href="#back"/></svg></button>`; }
+  $('cards').innerHTML = h; for (let c = 0; c < 52; c++) els[c] = $('c' + c); }
+let tip = -1, wait = 0;
+function put(c, x, y, r, s, z, cls = '', o = 1, d = 0) {
+  const e = els[c], k = `translate(${f1(x - L.cw / 2)}px,${f1(y - L.ch / 2)}px) rotate(${f1(r)}deg) scale(${s})`;
+  e.style.transform = k; e.style.zIndex = z; e.style.opacity = o; e.style.transitionDelay = d + 'ms';
+  e.className = 'card ' + cls; const mine = /can|no|mine/.test(cls);
+  e.tabIndex = cls.includes('can') ? 0 : -1; if (mine) e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden', 'true');
+}
+const fanAt = p => { const [x, y] = L.seat[p]; return [x, y + L.bh * .86]; };
+function drawCards(dealt) { // dealt: number of cards each player held before this deal, or -1
+  const { cw, ch, cx, cy, vw, bw, hand, one, pad } = L, done = new Set(), g = game(S), six = S.opt.six;
+  const ord = p => (p - S.dealer - 1 + g.n) % g.n, slot = (p, i, n) => dealt < 0 || i < dealt ? 0 : (ord(p) * (n - dealt) + i - dealt) * ((n - dealt) * g.n > 24 ? 20 : 34);
+  // your hand
+  const h0 = S.hands[0].slice(), mine = h0.slice().sort((a, b) => ORDER(a) - ORDER(b)), n = mine.length, my = S.turn === 0 && S.phase === 'play', ok = my ? legal(S, 0) : [];
+  const wide = Math.min(vw, 1000) - 2 * pad - cw, top = one || n <= 7 ? n : Math.ceil(n / 2);
+  mine.forEach((c, i) => {
+    const up = !one && n > 7, row = i < top ? 0 : 1, k = row ? n - top : top, j = row ? i - top : i, gap = Math.min(cw * (one ? six ? .76 : .66 : .98), wide / Math.max(1, k - 1)), u = j - (k - 1) / 2;
+    const y = one ? hand + ch / 2 + u * u * .36 : up ? hand + ch / 2 + row * ch * .62 : hand + ch / 2 + ch * .62;
+    put(c, cx + u * gap, y, one ? u * .7 : 0, 1, 100 + i, 'up ' + (my ? (ok.includes(c) ? 'can' : 'no') : 'mine') + (tip === c ? ' tip' : ''), 1, slot(0, h0.indexOf(c), n)); done.add(c);
+  });
+  // everyone else
+  for (const p of seats()) {
+    const h = S.hands[p], m = h.length, [x, y] = fanAt(p), gap = Math.min(cw * .105, cw * 1.25 / Math.max(1, m - 1));
+    h.forEach((c, i) => { const u = i - (m - 1) / 2; put(c, x + u * gap, y + u * u * .35, u * 3.6, .44, 20 + i, '', 1, slot(p, i, m)); done.add(c); });
+  }
+  // the sar being played
+  const show = S.trick, w = S.phase === 'take' ? S.turn : -1, OFF = six ? [[0, .4, 1.5, 3], [-1.05, .4, -3, 3], [-1.05, -.4, -4, 1], [0, -.4, -1.5, 1], [1.05, -.4, 3.5, 1], [1.05, .4, 3, 3]] : [[0, .36, 1.5, 3], [-1.05, 0, -4, 2], [0, -.36, -2, 1], [1.05, 0, 3.5, 2]];
+  for (const [p, c] of show) { const [a, b, r, z] = OFF[p]; put(c, cx + a * cw, cy + b * ch, r, 1, 40 + z, 'up' + (p === w ? ' win' : '')); done.add(c); }
+  // taken cards slide to the side that won them; the rest are still with the dealer
+  if (S.last) for (const [, c] of S.last.t) if (!done.has(c)) { const x = S.last.w === 0 ? cx : L.seat[S.last.w][0], y = S.last.w === 0 ? hand : fanAt(S.last.w)[1]; put(c, x, y, 0, .3, 30, 'up', 0); done.add(c); }
+  const [dx, dy] = S.dealer ? fanAt(S.dealer) : [cx, hand + ch * .5], left = /^(deal|bid|set|new)$/.test(S.phase), at = L.seat[S.dealer]?.[2];
+  const by = at === 't' ? cw * 1.25 : at === 'l' ? bw * .5 + cw * .32 : at === 'r' ? -bw * .5 - cw * .32 : one ? cw * (((g.first - 1) * (six ? .76 : .66) + 1) / 2 + .36) : cw * 1.7;
+  for (let c = 0, k = 0; c < 52; c++) if (!done.has(c)) { if (left && g.full >> rankOf(c) & 1) put(c, dx + by + k * .12, dy - k * .12, 0, .44, 10 + k++, 'dk', 1); else els[c].style.opacity = 0; }
+}
+
+/* ---------- Words, strip and panels ---------- */
+let quip = {}, noteText = '', noteT = 0, panelKey = '';
+function speak(p, html, ms = 1700) { quip[p] = html; drawSeats(); setTimeout(() => { if (quip[p] === html) { delete quip[p]; drawSeats(); } }, ms); }
+function drawSeats() {
+  const calling = S.phase === 'bid' || S.phase === 'set', live = calling || S.phase === 'play';
+  for (const p of seats()) {
+    const [x, y, at] = L.seat[p], on = live && S.turn === p, mate = !(p & 1), n = $('n' + p), w = $('w' + p), b = S.bids?.[p];
+    $('b' + p).classList.toggle('on', on); n.className = 'tag' + (mate ? ' mate' : '') + (on ? ' on' : '');
+    n.innerHTML = name(p) + (hu(p) > 1 ? ' <i>away</i>' : S.phase === 'play' || S.phase === 'take' ? (S.by === p ? S.opt.six && L.vw < 760 ? ` <i>· ${S.high}</i>` : ` <i>called ${S.high}</i>` : '') : S.phase === 'new' ? (mate ? ` <i>your ${S.opt.six ? 'team' : 'partner'}</i>` : '') : S.dealer === p ? ' <i>deals</i>' : '');
+    const half = n.offsetWidth / 2 + 3; n.style.left = f1(clamp(x, half, L.vw - half)) + 'px'; n.style.top = f1(y + L.bh * .86 + L.ch * .27) + 'px';
+    const t = quip[p] ?? (calling && b !== null && b !== undefined ? (b ? `${b} ${icon(S.suits[p])}` : 'Pass') : '');
+    w.className = 'say' + (t ? ' on' : '') + (t === 'Pass' ? ' dim' : ''); if (t) w.innerHTML = t;
+    // beside the head at the top of the table and in the six-player game, above it otherwise; long lines stay on screen
+    const right = at === 'r', in_ = L.bw * .42, low = S.opt.six && (p === 1 || p === 5), beside = at === 't' || S.opt.six && !(low && L.vw > 760), room = right ? L.vw - x : x, over = at === 't' ? Math.max(0, x + in_ + w.offsetWidth + 8 - L.vw) : 0;
+    w.style.top = f1(at === 't' ? y + (S.opt.six ? -2 : 4) : !beside ? y - 26 : low ? y + 2 : y + L.bh * .42) + 'px'; w.style.setProperty('--tail', right ? 'calc(100% - 30px)' : f1(14 + over) + 'px');
+    const px = f1(beside ? room + in_ - over : Math.max(8, room - 4)) + 'px'; w.style.left = right ? 'auto' : px; w.style.right = right ? px : 'auto';
+  }
+}
+function note(t, ms) { noteText = t; clearTimeout(noteT); if (ms) noteT = setTimeout(() => { noteText = ''; drawNote(); }, ms); drawNote(); if (t) $('live').textContent = t; }
+function drawNote() {
+  const e = $('note'), P = S.phase, my = P === 'play' && S.turn === 0, them = /^(bid|play)$/.test(P) && S.turn > 0 && !bot(S.turn) && name(S.turn); // them: the person everyone is waiting for
+  e.textContent = noteText || (net?.hold ? 'Opening your table…' : my ? (S.trick.length ? 'Your turn' : 'Your lead') : P === 'deal' ? (S.dealer ? name(S.dealer) + ' deals' : 'You deal')
+    : P === 'bid' && S.turn && S.bids[0] !== null ? (S.bids[0] ? `You called ${S.bids[0]} ${low(S.suits[0])}` : 'You passed') + (them ? `. ${them} is next` : '') : them ? `Waiting for ${them}` : P === 'set' ? `${S.by ? name(S.by) + "'s" : 'Your'} ${S.high} ${low(S.hukum)} stands` : ''); e.style.top = f1(L.strip - 27) + 'px';
+}
+function drawStrip() {
+  const e = $('strip'), on = S.phase === 'play' || S.phase === 'take'; e.hidden = !on; if (!on) return;
+  e.style.top = f1(L.strip) + 'px'; const { sar } = game(S), bt = S.by & 1, need = [0, 1].map(t => t === bt ? S.high : sar + 1 - S.high);
+  const made = S.won[bt] >= S.high, short = S.won[1 - bt] - sar + S.high; // short: how many sar the caller must already miss by
+  const says = t => made ? (t === bt ? `made ${S.won[t]}` : S.won[t]) : short > 0 ? (t === bt ? `short ${short}` : `×${short + 1}`) : `${S.won[t]} of ${need[t]}`;
+  const row = t => `<b>${TEAM(t)}</b><span>${Array.from({ length: Math.max(need[t], S.won[t]) }, (_, i) => `<u class="${i >= S.won[t] ? '' : i < need[t] ? 'on' : 'x'}"></u>`).join('')}</span><b>${says(t)}</b>`;
+  const html = `<div class="hk" role="img" aria-label="Hukum is ${SUIT[S.hukum].toLowerCase()}">${icon(S.hukum)}</div><div class="rows">${row(bt)}${row(1 - bt)}</div><button type="button" id="hint" aria-disabled="${S.phase !== 'play' || S.turn !== 0}">Hint</button>`;
+  if (e.dataset.h !== html) { const f = document.activeElement?.id === 'hint'; e.dataset.h = html; e.innerHTML = html; if (f) $('hint').focus(); }
+}
+const seg = (name, title, items, cur) => `<fieldset><legend>${title}</legend>${items.map(([v, t]) => `<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${v === cur ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>`;
+let view = 'opts'; // which step of setting up is on screen: opts, names, online or table
+const me = () => opt.me ??= { n: '', f: null }, guest = () => net && !net.host;
+const crew = () => (opt.who ??= {})[opt.six ? 6 : 4] ??= CAST[opt.six ? 6 : 4].map(f => ({ n: '', f: FACES.indexOf(f) })); // who sits where against the computer
+const who = k => k === 'me' || k === '0' ? me() : crew()[k];
+const mug = f => `<svg viewBox="16 3 88 88" aria-hidden="true">${BUST[FACES[f]]}</svg>`;
+const editor = (k, hint) => `<div class="pl"><button type="button" class="fc" data-face="${k}" aria-label="Change this face">${mug(who(k).f ?? 5)}</button><input id="nm-${k}" data-who="${k}" maxlength="12" autocomplete="off" autocapitalize="words" placeholder="${hint}" value="${who(k).n}" aria-label="Name, now ${hint}"></div>`;
+const teams = (a, b, n, cell) => `<div class="who">${[a, b].map((t, k) => `<div><h3>${t}</h3>${Array.from({ length: n / 2 }, (_, i) => cell(i * 2 + k)).join('')}</div>`).join('')}</div>`;
+const two = (a, b) => `<div class="acts">${a}${b}</div>`, btn = (id, t, go) => `<button type="button" class="btn${go ? ' go' : ''}" id="${id}">${t}</button>`;
+function lobbyHTML() { // the tables that are open now
+  if (view === 'online' && ready !== 'on') return ready === 'wait' ? '<p>Connecting…</p>' : `<p>${far ? 'Online play starts working once this page is on a website with an https address.' : 'Online play works for people who are signed in to Claude and were invited to this page as Editors.'}</p>`;
+  if (far?.code && !R.connected()) return view === 'online' ? `<p>${far.stuck ? 'Can’t connect right now. Check your internet connection. This page keeps trying.' : 'Connecting…'}</p>` : '';
+  if (!tables.length) return view !== 'online' ? '' : `<p>${!far ? 'No tables are open yet. Open one, and friends who have this page can join it.' : invited ? 'Your friend’s table isn’t open right now. It will show here as soon as it is.' : 'Open a table, then send your friends the link. Nobody needs an account.'}</p>`;
+  return tables.map(t => `<button type="button" class="btn" data-join="${t.id}"><span>${t.n}’s table<small>${t.six ? 'Chakdi' : 'Chaukdi'}, ${t.on ? 'match on, ' : ''}${t.free ? `${t.free} free seat${t.free > 1 ? 's' : ''}` : 'full'}</small></span><i>Join</i></button>`).join('');
+}
+function setup() { // [key, html] for the step on screen
+  const g = game({ opt }), n = g.n, said = ask ? `<p><b>${ask}</b></p>` : '';
+  if (view === 'names') return ['names' + n, `<h2>Who’s playing?</h2><p>Type the names. Tap a face to change it.</p>${teams('Your team', 'Other team', n, p => editor(String(p), p ? CAST[n][p] : 'Your name'))}${two(btn('prev', 'Back'), btn('start', 'Deal the cards', 1))}`];
+  if (view === 'online') return ['online' + ask, `<h2>${invited ? 'Join the table' : 'Play online'}</h2>${said}<div class="solo pl"><input id="nm-me" data-who="me" maxlength="12" autocomplete="off" autocapitalize="words" placeholder="Your name" value="${me().n}" aria-label="Your name"></div><div class="tabs" id="tabs"></div>${two(btn('prev', 'Back'), btn('host', 'Open a table', 1))}`];
+  if (view === 'table') {
+    const t = net.host ? sheetOf() : net.tb, mine = net.host ? 0 : net.mine; if (!t) return ['wait', `<h2>Joining the table</h2><p>One moment…</p>${btn('leave', 'Leave')}`];
+    const h = `<h2>${t.n}’s table</h2><p>${net.host ? far ? 'Friends open your link and tap a free seat. The computer plays the rest.' : 'Friends who open this page can join and tap a free seat. The computer plays the rest.' : mine < 0 ? (t.g ? 'A match is on. Take over a computer’s seat to join in.' : 'Tap a free seat to sit down.') : t.g ? 'One moment…' : `You’re in. ${t.n} deals when everyone is ready.`}${mine < 0 ? '' : ' Tap your own face to change it.'}</p>`
+      + teams('Team 1', 'Team 2', t.six ? 6 : 4, p => { const free = !(t.hu[p] % 3), f = mug(t.fc[p]);
+        return p === mine ? `<div class="pl"><button type="button" class="fc" data-face="me" aria-label="Change your face">${f}</button><b>${t.nm[p]} (you)</b></div>` : !net.host && free ? `<div class="pl"><button type="button" class="btn" data-sit="${p}">${net.want === p ? 'Sitting down…' : 'Sit here'}</button></div>`
+          : `<div class="pl${t.hu[p] ? '' : ' pc'}"><span class="fc">${f}</span>${t.hu[p] ? `<b>${t.nm[p]}${t.hu[p] > 1 ? ' (away)' : ''}</b>` : '<span>Computer</span>'}</div>`; })
+      + (net.host ? `${far ? `<div class="acts">${btn('invite', sentBy === 'copied' ? 'Link copied. Now paste it to your friends' : 'Send friends the link')}</div>${sentBy === 'link' ? `<input id="theLink" class="link" readonly value="${link()}" aria-label="The link to this table">` : ''}` : '<p>To invite friends, press Share, type their emails and choose Editor. A free Claude account is enough.</p>'}${two(btn('leave', 'Close table'), btn('start', 'Deal the cards', 1))}` : two(btn('leave', 'Leave table'), ''));
+    return ['table' + h, h];
+  }
+  return ['opts' + n + ask, `<h2>New match</h2>${said}<div class="tabs" id="tabs"></div>${seg('six', 'Game', [['4', '<span>Chaukdi<small>4 players</small></span>'], ['6', '<span>Chakdi<small>6 players</small></span>']], opt.six ? '6' : '4')}${seg('five', 'Call on', [['5', `First ${g.first} cards`], ['13', `All ${g.sar} cards`]], opt.five ? '5' : '13')}${seg('goal', 'Match to', [['26', '26, short'], ['52', '52, full']], String(opt.goal))}${seg('hard', 'Opponents', [['0', 'Easy'], ['1', 'Hard']], opt.hard ? '1' : '0')}${two(btn('online', 'Play online'), btn('names', 'Next', 1))}`];
+}
+let pick = 7;
+function setPick(n) { // the number that goes with the suit buttons
+  pick = n; for (const x of $('panel').querySelectorAll('[data-n]')) x.setAttribute('aria-pressed', +x.dataset.n === n);
+  for (const x of $('panel').querySelectorAll('[data-s]')) { x.firstChild.textContent = n; x.setAttribute('aria-label', `Call ${n} ${low(+x.dataset.s)}`); }
+  for (const x of $('panel').querySelectorAll('.tipd')) x.classList.remove('tipd');
+}
+function drawPanel() {
+  const e = $('panel'), P = S.phase, bt = S.by & 1, g = game(S), six = S.opt.six; let h = '', key = P + S.hand + g.n;
+  if (P === 'new') {
+    [key, h] = setup();
+  } else if (P === 'bid' && S.turn === 0) {
+    key += 'b' + S.high + S.passes; const open = S.by < 0, must = mustCall(S), tight = L.vw <= 760 && L.vh < (six ? 690 : 620); // short phones: the panel covers the bubbles, so list the calls in it
+    const told = !tight ? [] : S.hands.map((_, k) => (S.dealer + 1 + k) % g.n).filter(p => p && S.bids[p] !== null).map(p => `<span>${name(p)} ${S.bids[p] ? `${S.bids[p]} ${icon(S.suits[p])}` : 'pass'}</span>`); if (panelKey !== key) pick = Math.max(g.min, S.high + 1);
+    h = `<h2>${open ? (!must ? 'Nobody has called yet' : g.opens ? 'You open the calling' : 'Everyone passed, so you must call') : `${name(S.by)} calls ${S.high} ${icon(S.suits[S.by])}<span class="off">${low(S.suits[S.by])}</span>`}</h2><p>${told.length && !must ? told.join(' ') : open ? `How many of the ${g.sar} sar will ${squad(0)} take, and in which suit? ${must ? `At least ${g.min}.` : `Call ${g.min} or more, or pass.`}` : !bt ? 'Leave it there, or go higher in another suit.' : 'Go higher in the suit you want, or pass and try to break it.'}</p>
+      <div class="chips" role="group" aria-label="How many sar">${Array.from({ length: g.sar - g.min + 1 }, (_, i) => g.min + i).map(b => `<button type="button" data-n="${b}" aria-pressed="${b === pick}" ${b <= S.high ? 'disabled' : ''}>${b}</button>`).join('')}</div>
+      <div class="suits" role="group" aria-label="Make the call">${[0, 1, 2, 3].map(s => `<button type="button" data-s="${s}" aria-label="Call ${pick} ${low(s)}"><span>${pick}</span>${icon(s)}</button>`).join('')}</div>
+      <div class="acts">${must ? '' : '<button type="button" class="btn" data-pass="1">Pass</button>'}<button type="button" class="btn" id="hintB">Hint</button></div>`;
+  } else if (P === 'done' || P === 'over') {
+    const r = S.res, us = r.d > 0, times = Math.abs(r.d) / S.high, got = r.made ? r.got ?? S.won[bt] : S.high - times + 1, who = S.by ? name(S.by) : 'You', lead = S.score, g = Math.abs(lead);
+    const was = Math.abs(r.from), side = v => v > 0 ? 'You' : 'They', own = v => v > 0 ? 'Your' : 'Their';
+    const tally = !lead ? 'The score is level.' : !was ? `${side(lead)} lead by ${g}.` : r.from > 0 === lead > 0 ? `${own(lead)} lead ${g > was ? 'grows' : 'drops'} from ${was} to ${g}.` : `${side(r.from)} led by ${was}, so ${lead > 0 ? 'you' : 'they'} now lead by ${g}.`;
+    if (P === 'done') h = `<h2>${who} called ${S.high} and took ${got}</h2><p class="num big">+${Math.abs(r.d)}</p><p>${r.made ? 'for' : `${times - 1} short, so ${S.high} × ${times} goes to`} ${squad(us ? 0 : 1)}. ${tally}</p><div class="acts"><button type="button" class="btn" data-sheet="1">Score sheet</button>${guest() ? '' : '<button type="button" class="btn go" id="next">Next hand</button>'}</div>${guest() ? `<p>${net.owner} deals the next hand.</p>` : ''}`;
+    else h = `<h2>${r.moombri ? 'Moombri!' : `${squad(S.win).replace(/^./, x => x.toUpperCase())} ${six ? 'wins' : 'win'} the match`}</h2><p>${r.moombri ? `${squad(S.win).replace(/^./, x => x.toUpperCase())} took all ${game(S).sar} sar, so ${S.win ? 'they' : 'you'} win the match.` : `${who} called ${S.high} and took ${got}. ${S.win ? 'They' : 'You'} finish on ${g}.`}</p><p>${S.hand} hand${S.hand > 1 ? 's' : ''} played. Your matches: ${rec.w} won, ${rec.l} lost.</p><div class="acts"><button type="button" class="btn" data-sheet="1">Score sheet</button>${guest() ? '' : '<button type="button" class="btn go" id="again">New match</button>'}</div>${guest() ? `<p>${net.owner} can start another match.</p>` : ''}`;
+  }
+  e.hidden = !h; if (!h) { panelKey = ''; return; }
+  if (panelKey !== key) { panelKey = key; e.innerHTML = h; e.scrollTop = 0; }
+  const tabs = $('tabs'), open = tabs && lobbyHTML(); if (tabs && tabs.dataset.h !== open) { tabs.dataset.h = open; tabs.innerHTML = open; } // the list changes while people type
+  if ($('host')) { $('host').disabled = ready !== 'on'; $('host').classList.toggle('go', !invited && !tables.length); }
+  const n = S.hands[0].length; e.style.bottom = f1(P === 'new' || !n ? 14 : L.vh - L.hand + 8 - (L.one || n > 7 ? 0 : L.ch * .62)) + 'px';
+}
+function draw(dealt = -1) { drawCards(dealt); drawSeats(); drawStrip(); drawScore(); drawPanel(); drawNote(); }
+
+/* ---------- Running the game ---------- */
+let timer = 0, pend = null;
+function after(ms, f) { clearTimeout(timer); pend = f; timer = setTimeout(run, ms); }
+function run() { if (!pend) return; clearTimeout(timer); const f = pend; pend = null; f(); }
+function save() { // a table, or another tab's match, is never overwritten by a tab that isn't running it
+  const old = store('localStorage', 'chaukdi1') ?? {}, mine = net ? net.host && !net.hold : !old.net && !(invited && S?.phase === 'new'); store('localStorage', 'chaukdi1', mine ? keep() : { ...old, rec, opt });
+}
+const keep = () => ({ S: S?.phase === 'new' ? null : S, rec, opt, net: net?.host ? { id: net.id, room: far?.code, seats: net.seats.map(s => s && { peer: s.peer, c: s.c, n: s.n, f: s.f }) } : null });
+const strong = p => !!net || !(p & 1) || S.opt.hard, pace = () => S.opt.six ? .78 : 1; // your side always plays its best
+function go(dealt = -1) { // show the new state everywhere, then let whoever is next move
+  S.q = (S.q | 0) + 1; if (net) net.since = Date.now(); $('skip').hidden = true;
+  draw(dealt); save(); publish(); const extra = wait; wait = 0; turn(extra);
+}
+function turn(extra = 0) {
+  const P = S.phase, p = S.turn; if (guest() || net?.hold) return; // the table's owner runs the match
+  if (P === 'deal') after(700, () => { startAuction(S); wait = S.opt.five ? 1050 : 1450; go(0); });
+  else if (P === 'set') after(1500, () => { dealRest(S); wait = S.opt.five ? 1050 : 300; go(S.opt.five ? game(S).first : -1); });
+  else if (P === 'take') after(1250, () => { takeTrick(S); finish(); });
+  else if (P === 'play' && S.hands[p].length === 1 && !bot(p)) after(700 + extra, () => lead(S.hands[p][0]));
+  else if ((P === 'bid' || P === 'play') && p) {
+    if (bot(p)) after((P === 'bid' ? 850 : 720) * pace() + extra, () => move(p));
+    else { pend = null; clearTimeout(timer); timer = setTimeout(turn, 1500); if (Date.now() - net.since > 45000) { $('skip').textContent = `Let the computer play for ${name(p)}`; $('skip').style.top = f1(L.strip - 80) + 'px'; $('skip').hidden = false; } }
+  }
+}
+function move(p) { // a computer player's turn
+  if (S.phase === 'bid') { const [b, s] = strong(p) ? thinkBid(S, p) : quickBid(S, p); placeBid(S, b, s); $('live').textContent = `${name(p)} ${b ? `calls ${b} ${low(s)}` : 'passes'}`; go(); }
+  else lead(strong(p) ? think(S, p) : quickCard(S, p));
+}
+function lead(c) {
+  const p = S.turn, cut = S.trick.length && suitOf(c) === S.hukum && suitOf(S.trick[0][1]) !== S.hukum;
+  if (!playCard(S, c)) return; tip = -1; if (!p) noteText = ''; $('live').textContent = `${name(p)} played the ${label(c)}`;
+  if (cut && p && bot(p) && winning(S)[1] === c && Math.random() < .5) speak(p, 'Kaat!', 1300); go();
+}
+function finish() { if (S.phase === 'over') S.win ? rec.l++ : rec.w++; go(); cheer(); }
+function cheer() { // what the table says once a sar or a hand is over
+  const bt = S.by & 1, ours = (S.last.w & 1) === bt;
+  if (S.phase === 'done' || S.phase === 'over') {
+    const us = S.res.d > 0, r = us ? 1 : game(S).n - 1; if (S.phase === 'over' && !S.win) petals();
+    const all = S.res.moombri; if (bot(2)) speak(2, us ? all ? 'Moombri!' : 'Shabash!' : 'Koi baat nahin', 2600); if (bot(r)) speak(r, us ? 'Arre!' : all ? 'Moombri!' : 'Waah!', 2200);
+  } else if (S.won.includes(0) && S.won.includes(game(S).sar - 2)) note('Two more sar make a moombri', 2800);
+  else if (ours && S.won[bt] === S.high) note('Call made. Every extra sar is a point', 2800);
+  else if (!ours && S.won[1 - bt] === game(S).sar + 1 - S.high) note(`Call broken. Every sar short now costs ${S.high} more`, 2800);
+}
+function petals() { $('petals').innerHTML = Array.from({ length: 40 }, () => `<i class="petal" style="left:${Math.random() * 100}%;--dx:${Math.random() * 120 - 60}px;--tw:${Math.random() * 900 - 450}deg;animation-duration:${2.6 + Math.random() * 2.4}s;animation-delay:${Math.random() * 1.6}s"></i>`).join(''); setTimeout(() => $('petals').innerHTML = '', 7000); }
+function blank() { const s = newMatch({ ...opt }); return Object.assign(s, { hands: Array.from({ length: game(s).n }, () => []), trick: [], turn: -1, by: -1, q: S?.q | 0, ...cast() }); }
+function fresh() { clearTimeout(timer); pend = null; quip = {}; tip = -1; noteText = ''; view = net ? 'table' : 'opts'; S = blank(); T.classList.add('still'); seatUp(); go(); void T.offsetWidth; T.classList.remove('still'); }
+function nextHand() { quip = {}; tip = -1; T.classList.add('still'); newHand(S); draw(); void T.offsetWidth; T.classList.remove('still'); go(); }
+
+T.addEventListener('click', e => {
+  const b = e.target.closest('button'), d = b?.dataset ?? {};
+  if (b?.classList.contains('card')) {
+    const c = +d.c, own = S.hands[0].includes(c); if (S.phase !== 'play' || S.turn !== 0 || !own) { if (!own) run(); return; }
+    if (legal(S, 0).includes(c)) { if (guest()) send('c', c); else lead(c); } else note(`You have ${SUIT[suitOf(S.trick[0][1])].toLowerCase()}, so you must play one`, 2600);
+  } else if (d.n !== undefined) setPick(+d.n);
+  else if (d.s !== undefined || d.pass) { if (guest()) send('b', d.pass ? 0 : pick, d.pass ? 0 : +d.s); else { placeBid(S, d.pass ? 0 : pick, +d.s); go(); } }
+  else if (b?.id === 'hint') { if (S.phase === 'play' && S.turn === 0) { tip = think(S, 0, 150, 400); draw(); $('live').textContent = `Hint: the ${label(tip)}`; } }
+  else if (b?.id === 'hintB') {
+    const [n, s] = thinkBid(S, 0, 200); if (n) setPick(n);
+    for (const x of $('panel').querySelectorAll('[data-s],[data-pass]')) x.classList.toggle('tipd', n ? +x.dataset.s === s : !!x.dataset.pass);
+    $('live').textContent = n ? `Hint: call ${n} ${low(s)}` : 'Hint: pass';
+  }
+  else if (b?.id === 'start') { S.opt = { ...opt }; Object.assign(S, cast()); nextHand(); }
+  else if (b?.id === 'invite') invite();
+  else if (b?.id === 'names' || b?.id === 'online' || b?.id === 'prev') { ask = ''; if (b.id === 'online' && opt.room) far?.enter(opt.room); step(b.id === 'prev' ? 'opts' : b.id); }
+  else if (d.face !== undefined) { const w = who(d.face), at = !net ? w.f ?? 5 : net.host ? net.seats[0].f : w.f ?? net.tb.fc[net.mine]; w.f = (at + 1) % FACES.length; b.innerHTML = mug(w.f); if (net?.host) net.seats[0].f = w.f; if (net) ident(); save(); recast(); }
+  else if (b?.id === 'host') openTable();
+  else if (d.join) joinTable(d.join);
+  else if (d.sit) sit(+d.sit);
+  else if (b?.id === 'leave') leaveTable();
+  else if (b?.id === 'skip') { b.hidden = true; if (net?.host && S.turn > 0 && /^(bid|play)$/.test(S.phase)) move(S.turn); }
+  else if (b?.id === 'next') nextHand();
+  else if (b?.id === 'again') fresh();
+  else if (b?.id === 'score' || d.sheet) openSheet();
+  else if (b?.id === 'bRules') { $('rulesText').innerHTML = rulesHTML(); $('rules').showModal(); $('rh').focus(); $('rules').scrollTop = 0; }
+  else if (b?.id === 'bNew') { if (S.phase === 'new' || !guest() && S.phase === 'over' || b.dataset.sure) { delete b.dataset.sure; if (guest()) leaveTable(); else fresh(); label2(); } else { b.dataset.sure = 1; b.textContent = guest() ? 'Leave now?' : 'End match?'; setTimeout(() => { delete b.dataset.sure; label2(); }, 3500); } }
+  else if (!b && !e.target.closest('#panel') && S.phase !== 'deal') run(); // tap the table to hurry things along
+});
+const label2 = () => { $('bNew').textContent = guest() ? 'Leave table' : 'New match'; };
+const step = v => { view = v; panelKey = ''; drawPanel(); };
+const cast = () => net?.host ? { names: net.seats.map((s, p) => s ? s.n : ''), faces: net.seats.map((s, p) => s ? s.f : FACES.indexOf(CAST[net.seats.length][p])) } : { names: crew().map((w, p) => who(String(p)).n), faces: crew().map((w, p) => who(String(p)).f ?? 5) };
+function recast() { if (guest() || S.phase !== 'new' && !net?.host) return; Object.assign(S, cast()); seatUp(); draw(); save(); publish(); } // names or faces changed
+$('panel').addEventListener('input', e => { const k = e.target.dataset.who; if (k === undefined) return; who(k).n = clean(e.target.value); if (S.phase === 'new' && !net) { Object.assign(S, cast()); drawSeats(); drawScore(); } save(); });
+$('panel').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.dataset.who === undefined) return; const all = [...$('panel').querySelectorAll('input[data-who]')], nx = all[all.indexOf(e.target) + 1]; if (nx) nx.focus(); else e.target.blur(); });
+$('panel').addEventListener('change', e => { if (e.target.type !== 'radio') return; const { name: k, value } = e.target; opt[k] = k === 'six' ? value === '6' : k === 'five' ? value === '5' : k === 'goal' ? +value : value === '1'; if (k === 'six') { fresh(); $('six-' + value).focus(); } if (k === 'goal' && S.phase === 'new') { S.opt.goal = opt.goal; drawScore(); } save(); });
+for (const id of ['rules', 'sheet']) $(id).addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ---------- Playing online ----------
+   Whoever opens a table runs the match in their browser and shares what everyone may see. Each hand is locked with a key that only its owner has.
+   The others answer with their seat and their moves. It all travels as presence, which anyone invited may set, and the table's owner checks every move. */
+let R = null, ready = 'wait', net = null, folks = [], tables = [], ask = '', pair = null, myKey = '', known = null, free = null, sent = 0, drop = 0, chain = Promise.resolve();
+const store = (box, k, v) => { try { if (v === undefined) return JSON.parse(window[box].getItem(k)); if (v === null) window[box].removeItem(k); else window[box].setItem(k, JSON.stringify(v)); } catch { } return null; };
+const nap = ms => new Promise(r => setTimeout(r, ms)), rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => (x % 36).toString(36)).join('');
+const cid = store('sessionStorage', 'chaukdi-me') || rid(8); store('sessionStorage', 'chaukdi-me', cid); // marks this tab, so that a reload gets its seat back
+const gone = s => !!s.gone && Date.now() - s.gone > 20000; // away this long, and the computer plays for them until they return or someone takes the seat
+const hu = p => !net ? 0 : net.host ? (net.seats[p] ? !net.seats[p].gone ? 1 : gone(net.seats[p]) ? 3 : 2 : 0) : net.tb?.hu[(p + net.at) % net.tb.hu.length] ?? 0; // who plays seat p: 0 the computer, 1 a person, 2 someone just gone, 3 someone long gone
+const bot = p => p > 0 && hu(p) % 3 === 0;
+const b64 = u => btoa(String.fromCharCode(...u)), un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), keys = new Map(), EC = { name: 'ECDH', namedCurve: 'P-256' }, LET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+async function shared(k) { if (!keys.has(k)) keys.set(k, crypto.subtle.importKey('raw', un64(k), EC, false, []).then(pub => crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, pair.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']))); return keys.get(k); }
+async function lock(k, cards) { const iv = crypto.getRandomValues(new Uint8Array(12)), x = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await shared(k), Uint8Array.from(cards)); return b64([...iv, ...new Uint8Array(x)]); }
+async function unlock(k, t) { const u = un64(t); return [...new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, await shared(k), u.slice(12)))]; }
+async function ident() { // introduce yourself to the others
+  await (known ??= (async () => { const k = await crypto.subtle.generateKey(EC, false, ['deriveKey']); myKey = b64(new Uint8Array(await crypto.subtle.exportKey('raw', k.publicKey))); pair = k; })());
+  await R?.presence({ me: { c: cid, n: me().n, f: me().f ?? -1, k: myKey } });
+}
+async function claim(tries) { // only one tab of a browser runs a table
+  if (free || !navigator.locks) return true;
+  for (let i = 0; i < tries; i++) { if (i) await nap(300); if (await new Promise(ok => navigator.locks.request('chaukdi-table', { ifAvailable: true }, l => { ok(!!l); return l && new Promise(r => { free = r; }); }).catch(() => ok(true)))) return true; }
+  return false;
+}
+const sheetOf = () => { const c = cast(); return { id: net.id, n: me().n, six: opt.six ? 1 : 0, k: myKey, nm: c.names, fc: c.faces, hu: net.seats.map((_, p) => p ? hu(p) : 1), cs: net.seats.map(s => s?.peer ?? '') }; }; // what the owner shows about the table itself
+const pack = () => ({ q: S.q, o: [S.opt.six ? 1 : 0, S.opt.five ? 1 : 0, S.opt.goal, S.opt.hard ? 1 : 0], ph: S.phase, sc: S.score, h: S.hand, d: S.dealer, t: S.turn, b: S.bids, u: S.suits, hi: S.high, by: S.by, ps: S.passes, hk: S.hukum, tr: S.trick, w: S.won, hs: S.hist.map(([p, c]) => p + LET[c]).join(''), v: S.voids, la: S.last, r: S.res, wn: S.win ?? 0, c: S.hands.map(h => h.length), lg: S.log.slice(-24) }); // and about the match: no cards but those on the table
+async function publish() {
+  if (!net?.host || net.hold || !R || !pair) return; const n = ++sent, tb = sheetOf();
+  if (S.phase !== 'new') {
+    tb.g = pack(); const hands = S.hands.map(h => h.slice()), was = net.locks ??= [];
+    tb.e = await Promise.all(net.seats.map((s, p) => { if (!p || !s?.k) return ''; const k = s.k + hands[p]; if (was[p]?.k !== k) was[p] = { k, t: lock(s.k, hands[p]).catch(() => '') }; return was[p].t; }));
+  }
+  if (n === sent && net?.host) R?.presence({ tb }).catch(() => { });
+}
+const askFor = t => { ask = t; step('online'); if (!me().n) $('nm-me').focus(); }, NAME = 'Type your name first, so the others know who you are.';
+async function openTable() {
+  if (!me().n) return askFor(NAME); if (!R) return;
+  if (!await claim(1)) return askFor('You already have a table open in another tab.');
+  net = { host: true, id: rid(7), since: Date.now(), seats: CAST[opt.six ? 6 : 4].map((_, p) => p ? null : { peer: '', c: cid, n: me().n, f: me().f ?? 5 }) };
+  if (far) { sentBy = ''; opt.room = far.code || opt.room || far.word(16); far.enter(opt.room); history.replaceState(null, '', '#' + opt.room); }
+  ask = ''; fresh(); await ident(); publish();
+}
+/* the stand-alone page has a connection of its own (ROOM): a link opens a room, and nobody signs in */
+const far = window.ROOM, link = () => location.href.split('#')[0] + '#' + far.code, viaLink = () => far && location.hash.match(/^#([a-z2-9]{16})$/)?.[1] || ''; let invited = false, sentBy = '';
+async function invite() {
+  const say = v => { sentBy = v; drawPanel(); if (v === 'link') $('theLink')?.select(); }, data = { title: opt.six ? 'Chakdi' : 'Chaukdi', text: `Join my ${opt.six ? 'Chakdi' : 'Chaukdi'} table`, url: link() };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(data.url); say('copied'); setTimeout(() => { if (sentBy === 'copied' && net?.host) say(''); }, 4000); } catch { say('link'); }
+}
+const visit = (id, want = -1) => { clearTimeout(timer); pend = null; ask = ''; net = { host: false, id, at: 0, mine: -1, tb: null, want, owner: '' }; view = 'table'; label2(); };
+async function joinTable(id) { if (!me().n) return askFor(NAME); if (!R) return; visit(id); drawPanel(); await ident(); sync(); }
+function sit(p) { net.want = p; R?.presence({ sit: { t: net.id, p } }).catch(() => { }); store('sessionStorage', 'chaukdi-seat', { id: net.id, p }); drawPanel(); }
+function leaveTable(why = '') {
+  if (net?.host) { free?.(); free = null; R?.presence({ tb: null }).catch(() => { }); store('localStorage', 'chaukdi1', { ...store('localStorage', 'chaukdi1'), net: null }); }
+  else { clearTimeout(net?.lost); R?.presence({ sit: null, act: null }).catch(() => { }); store('sessionStorage', 'chaukdi-seat', null); }
+  net = null; ask = why; $('skip').hidden = true; label2(); fresh();
+}
+function send(...m) { // a move at someone else's table: show it at once, the owner's answer settles it
+  if (net.sent === net.q) return; net.sent = net.q; R?.presence({ act: [net.id, net.q, ...m] }).catch(() => { });
+  if (m[0] === 'c' ? playCard(S, m[1]) : placeBid(S, m[1], m[2])) { tip = -1; noteText = ''; if (S.phase === 'set') { S.phase = 'bid'; S.turn = -1; } draw(); }
+}
+function sync() { // someone came, left, sat down or moved
+  tables = []; for (const q of folks) { const t = q.presence.tb; if (!q.sameTab && t && typeof t.id === 'string' && /^[a-z0-9]{4,12}$/.test(t.id) && Array.isArray(t.hu) && !tables.some(x => x.id === t.id)) tables.push({ id: t.id, n: clean(t.n) || 'Someone', six: !!t.six, on: !!t.g, free: t.hu.filter(x => !(x % 3)).length }); }
+  if (net?.hold) return; if (net?.host) hostSync(); else if (net) guestSync();
+  if (S.phase === 'new') drawPanel();
+}
+function hostSync() { // seat people, notice who left, and take the move of whoever's turn it is
+  const seats = net.seats, here = folks.filter(q => !q.sameTab && q.presence.me && q.presence.sit?.t === net.id); let changed = false;
+  const card = (q, p) => { const m = q.presence.me; return { peer: q.peer, c: String(m.c).slice(0, 12), n: clean(m.n) || 'Guest', f: FACES[m.f | 0] && Number.isInteger(m.f) ? m.f : FACES.indexOf(CAST[seats.length][p]), k: typeof m.k === 'string' && m.k.length < 120 ? m.k : '' }; };
+  seats.forEach((s, p) => {
+    if (!p || !s) return; const there = folks.find(q => q.peer === s.peer), q = there ? here.includes(there) && there : here.find(x => x.presence.me.c === s.c && !seats.some(y => y?.peer === x.peer)); // the same page, or that page after a reload
+    if (q) { const n = card(q, p); if (s.gone || n.peer !== s.peer || n.n !== s.n || n.f !== s.f || n.k !== s.k) { seats[p] = n; changed = true; } }
+    else if (there) { seats[p] = null; changed = true; } // got up
+    else if (!s.gone) { s.gone = Date.now(); changed = true; setTimeout(() => { if (net?.host) recast(); }, 20500); }
+  });
+  for (const q of here) {
+    const to = q.presence.sit.p | 0, now = seats.findIndex(s => s?.peer === q.peer); if (to < 1 || to >= seats.length || now === to || seats[to] && !gone(seats[to])) continue;
+    if (now > 0) seats[now] = null; seats[to] = card(q, to); changed = true; note(`${seats[to].n} sat down`, 2600);
+  }
+  if (changed) { recast(); if (S.turn > 0) turn(); }
+  const a = S.turn > 0 && seats[S.turn] && here.find(q => q.peer === seats[S.turn].peer)?.presence.act;
+  if (Array.isArray(a) && a[0] === net.id && a[1] === S.q) {
+    if (S.phase === 'bid' && a[2] === 'b') { if (placeBid(S, a[3] | 0, a[4] | 0)) go(); }
+    else if (S.phase === 'play' && a[2] === 'c' && legal(S, S.turn).includes(a[3])) lead(a[3]);
+  }
+}
+function guestSync() {
+  const runs = x => !x.sameTab && x.presence.tb?.id === net.id, q = folks.find(x => x.peer === net.peer && runs(x)) ?? folks.find(runs);
+  if (!q) {
+    if (net.peer && folks.some(x => x.peer === net.peer)) return leaveTable(`${net.owner} closed the table.`);
+    net.lost ??= setTimeout(() => { if (!guest()) return; if (net.tb) note(`Waiting for ${net.owner} to come back`); else leaveTable('That table has closed.'); }, 5000); return;
+  }
+  if (net.lost) { clearTimeout(net.lost); net.lost = null; noteText = ''; drawNote(); }
+  net.peer = q.peer; const t = q.presence.tb, my = folks.find(x => x.sameTab)?.peer; chain = chain.then(() => show(t, my)).catch(() => { });
+}
+async function show(t, my) { // draw the owner's match from this person's seat
+  if (!guest() || t.id !== net.id) return; const n = t.six ? 6 : 4, arr = (a, d) => Array.from({ length: n }, (_, i) => Array.isArray(a) && a[i] !== undefined ? a[i] : d);
+  t = { ...t, n: clean(t.n) || 'Someone', nm: arr(t.nm, '').map(clean), fc: arr(t.fc, 5).map(f => FACES[f | 0] ? f | 0 : 5), hu: arr(t.hu, 0).map(x => x | 0), cs: arr(t.cs, '') };
+  const prev = S, was = net.tb && JSON.stringify([net.at, net.tb.six, net.tb.nm, net.tb.fc]); net.mine = my ? t.cs.indexOf(my) : -1; net.at = Math.max(0, net.mine); net.owner = t.n; net.tb = t; if (net.mine > 0) net.want = -1;
+  const from = a => a.map((_, i) => a[(i + net.at) % n]), people = { names: from(t.nm).map((x, i) => x || CAST[n][(net.at + i) % n]), faces: from(t.fc) }, moved = was !== JSON.stringify([net.at, t.six, t.nm, t.fc]);
+  const hand = net.mine > 0 && t.g && t.e?.[net.mine] ? await unlock(t.k, t.e[net.mine]).catch(() => null) : null; if (!guest() || net.tb !== t) return;
+  if (!hand) { // not playing yet: show who sits where
+    net.q = null; view = 'table'; const six = opt.six; opt.six = !!t.six; S = Object.assign(blank(), people); opt.six = six;
+    if (moved || prev.phase !== 'new') { T.classList.add('still'); quip = {}; seatUp(); } draw(); void T.offsetWidth; T.classList.remove('still'); return;
+  }
+  const g = t.g; if (!moved && net.q === g.q && net.hd === hand.join()) { drawSeats(); drawNote(); return; } net.q = g.q; net.hd = hand.join();
+  const next = Object.assign(seatView(g, net.at, n, hand), people), same = !moved && prev.phase !== 'new' && prev.hand === next.hand && prev.hands.length === n, jumps = ghosts(next, same ? prev : null, from(g.c));
+  const over = p => p === 'done' || p === 'over', still = f => { T.classList.add('still'); f(); void T.offsetWidth; T.classList.remove('still'); }; S = next; if (prev.turn !== S.turn || prev.phase !== S.phase) noteText = '';
+  if (S.phase === 'over' && prev.phase !== 'new' && !over(prev.phase)) S.win ? rec.l++ : rec.w++;
+  if (!same) still(() => { quip = {}; tip = -1; seatUp(); draw(); });
+  else { if (jumps.length) still(() => { for (const [c, p] of jumps) { const [x, y] = fanAt(p); put(c, x, y, 0, .44, 25); } }); draw(prev.phase === 'deal' && S.phase === 'bid' ? 0 : S.opt.five && prev.hands[0].length < S.hands[0].length ? game(S).first : -1); }
+  save(); if (same && prev.phase === 'take' && S.phase !== 'take') cheer();
+}
+function seatView(g, at, n, hand) { // the shared match, turned so that this person sits at the bottom
+  const rot = p => p < 0 ? p : (p - at + n) % n, from = a => a.map((_, i) => a[(i + at) % n]), f = at & 1 ? -1 : 1, num = a => a.map(x => x === null ? null : x | 0), cards = a => a.map(([p, c]) => [rot(p), c | 0]);
+  return { v: 1, opt: { six: n > 4, five: !!g.o[1], goal: g.o[2] | 0, hard: !!g.o[3] }, phase: g.ph, score: g.sc * f, hand: g.h | 0, dealer: rot(g.d), turn: rot(g.t), bids: from(num(g.b)), suits: from(num(g.u)), high: g.hi | 0, by: rot(g.by), passes: g.ps | 0, hukum: g.hk | 0,
+    trick: cards(g.tr), won: f < 0 ? [g.w[1] | 0, g.w[0] | 0] : num(g.w), hist: (g.hs.match(/../g) ?? []).map(x => [rot(+x[0]), LET.indexOf(x[1])]), voids: from(num(g.v)), last: g.la && { t: cards(g.la.t), w: rot(g.la.w) },
+    res: g.r && { made: !!g.r.made, got: g.r.got | 0, moombri: !!g.r.moombri, d: g.r.d * f, from: g.r.from * f }, win: f < 0 ? 1 - (g.wn | 0) : g.wn | 0, log: g.lg.map(([p, b, s, got, d, sc]) => [rot(p), b | 0, s | 0, got | 0, d * f, sc * f]), hands: [hand], deck: [] };
+}
+function ghosts(s, prev, counts) { // cards this person can't see get stand-ins, face down. Returns the ones to move before they are drawn
+  const known = new Set([...s.hands[0], ...s.hist.map(x => x[1])]), jumps = []; for (let p = 1; p < counts.length; p++) s.hands[p] = prev ? prev.hands[p].filter(c => !known.has(c)) : [];
+  if (prev) for (const [p, c] of s.trick) if (p && !prev.trick.some(x => x[1] === c) && !prev.hands[p].includes(c)) jumps.push([c, p]);
+  const used = new Set(s.hands.flat()), spare = shuffle(game(s).deck.filter(c => !known.has(c) && !used.has(c)));
+  for (let p = 1; p < counts.length; p++) while (s.hands[p].length > counts[p]) spare.unshift(s.hands[p].pop());
+  const dealt = s.hands.map(h => h.length); for (let p = 1; p < counts.length; p++) while (s.hands[p].length < counts[p]) { const c = spare.pop(); s.hands[p].push(c); if (prev && dealt[p]) jumps.push([c, p]); }
+  return s.hist.length || s.phase === 'play' && prev?.phase === 'play' ? jumps : [];
+}
+const LOST = 'Connection lost. Trying again…';
+async function connect() {
+  const off = () => { ready = 'off'; R = null; folks = []; tables = []; if (net?.host && !net.hold) { hostSync(); turn(); } else if (guest()) leaveTable('Couldn’t reach the table. Check your connection and join again.'); if (S.phase === 'new') drawPanel(); };
+  const use = window.claude?.use ? () => window.claude.use('room') : location.protocol !== 'file:' && window.WebSocket ? far?.open : null; if (!use || !window.crypto?.subtle) return off();
+  const slow = setTimeout(() => { ready = 'off'; if (S.phase === 'new') drawPanel(); }, 12000); R = await use().catch(() => null); clearTimeout(slow); if (!R) return off();
+  ready = 'on'; R.onPeers(ch => { folks = ch.peers; sync(); }, off);
+  R.onConnection(ok => { clearTimeout(drop); if (!ok) drop = setTimeout(() => { if (net) note(LOST); }, 2500); else if (noteText === LOST) note(''); if (far && S.phase === 'new') drawPanel(); }, () => { }); if (far) setInterval(() => { if (S.phase === 'new') drawPanel(); }, 3000);
+  if (net) { await ident(); if (net?.host) publish(); else if (net) sit(net.want); } else if (S.phase === 'new') drawPanel();
+}
+async function resume() { // a table this browser had open: carry on, unless another tab is already running it
+  if (!await claim(10)) { for (let i = 0; i < 24 && ready === 'wait'; i++) await nap(500); await nap(2000); if (folks.some(q => !q.sameTab && q.presence.tb?.id === net?.id)) { net = null; ask = 'Your table is open in another tab. You can join it from here too.'; label2(); fresh(); return; } }
+  if (net?.host) { net.hold = false; net.since = Date.now(); drawNote(); if (R) hostSync(); save(); publish(); turn(); }
+}
+
+function rulesHTML() { // the rules of the game on the table
+  const g = game(S), six = S.opt.six, b = g.min + 1, rows = [
+    ['Teams', six ? `Two teams of three, sitting in turn: you, ${name(2)} and ${name(4)} against ${name(1)}, ${name(3)} and ${name(5)}. The four 2s are taken out, which leaves 48 cards. Ace is high, and play goes to the left.` : `You and ${name(2)} sit opposite each other, against ${name(1)} and ${name(3)}. 52 cards, ace high. Play goes to the left.`],
+    ['Call', `Everyone gets ${g.first} cards. Starting left of the dealer, each player calls how many of the ${g.sar} tricks (<b>sar</b>) their team will take <b>and in which suit</b>, such as ${b} hearts, or passes. Calls run from ${g.min} to ${g.sar}, and each number must beat the last. ${six ? 'Five passes in a row after a call end it. If nobody calls, the dealer has to.' : "The first player can't pass. Three passes in a row end it."}`],
+    ['Hukum', `The suit in the winning call is Hukum, the trump suit. The other ${g.sar - g.first} cards are dealt, and the caller leads.`],
+    ['Play', "Follow suit if you can. If you can't, cut with Hukum or throw any card. The highest Hukum takes the sar, or else the highest card of the suit led. The winner leads next."],
+    ['Score', `Make your call and you score <b>every sar you take</b>: call ${b}, take ${b + 2}, score ${b + 2}. Fall one short and you lose <b>double your call</b>, two short <b>triple</b>, and so on: call ${b}, take ${b - 2}, lose ${b * 3}. Every hand is played to the last card. There is one shared score, on the slate at the top: points you win first cancel the other side's lead, then build yours.`],
+    ['Win', `The first side to 52 points wins, or 26 in a short match. Take all ${g.sar} sar in one hand, whatever the call, and it's a <b>moombri</b>: the match is over and your side wins.`],
+    ['Deal', 'The same player keeps dealing until their side is ahead. Then the deal moves left.']];
+  return `<dl>${rows.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl><p>Families play this differently. In New match you can switch between Chaukdi, for four, and Chakdi, for six, or call on all your cards instead of the first ${g.first}.</p>`;
+}
+function adopt(s) { // bring a match saved by an earlier version up to date
+  if (s.res?.kot) s.res.moombri = true;
+  if (!s.log) { s.log = []; if (s.res && /^(done|over)$/.test(s.phase)) s.log.push([s.by, s.high, s.hukum, s.won[s.by & 1], s.res.d, s.score]); }
+  if (!s.suits) { s.suits = [-1, -1, -1, -1]; if (s.by >= 0 && s.hukum >= 0) s.suits[s.by] = s.hukum; if (s.phase === 'bid' || s.phase === 'hukum') newHand(s, true); }
+  return s;
+}
+function start(d) {
+  const old = d?.opt ? d : store('localStorage', 'chaukdi1') ?? {};
+  if (old.opt) opt = { ...opt, ...old.opt }; if (old.rec) rec = old.rec;
+  const via = viaLink(), seat = store('sessionStorage', 'chaukdi-seat'), t = old.net?.id && Array.isArray(old.net.seats) && (!via || old.net.room === via) ? old.net : null, m = old.S?.v === 1 && old.S.hands ? old.S : null;
+  if (t) net = { host: true, hold: true, id: t.id, since: Date.now(), seats: t.seats.map((s, p) => s && { ...s, k: '', gone: p ? Date.now() : 0 }) }; else if (seat?.id && me().n) visit(seat.id, seat.p); // back to the table after a reload
+  if (far && (via || t?.room)) { opt.room = via || t.room; far.enter(opt.room); if (!via) history.replaceState(null, '', '#' + opt.room); invited = !t; addEventListener('hashchange', () => { if (viaLink() && viaLink() !== far.code) location.reload(); }); }
+  if (net) view = 'table'; else if (invited) view = 'online'; S = m && !guest() && !invited ? adopt(m) : blank(); T.classList.add('still'); seatUp(); go(); label2(); connect(); if (t) resume();
+  requestAnimationFrame(() => requestAnimationFrame(() => T.classList.remove('still')));
+  let w = L.vw, h = L.vh; const ro = new ResizeObserver(() => { if (T.clientWidth === w && T.clientHeight === h) return; w = T.clientWidth; h = T.clientHeight; T.classList.add('still'); measure(); drawScene(); draw(); void T.offsetWidth; T.classList.remove('still'); }); ro.observe(T);
+}
+const hot = window.claude?.hot; hot?.snapshot(() => guest() ? {} : keep());
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
